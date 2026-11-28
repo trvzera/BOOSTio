@@ -42,13 +42,13 @@ export const perguntas = [
       ["gabinete", "Gabinete", "A caixa onde as peças ficam instaladas."],
       [
         "cooler",
-        "Resfriador a ar",
-        "Air cooler · ajuda a resfriar o processador.",
+        "Air cooler",
+        "Resfria o processador com um dissipador e uma ventoinha.",
       ],
       [
         "water-cooler",
-        "Resfriador a líquido",
-        "Water cooler · resfria o processador com líquido.",
+        "Water cooler",
+        "Resfria o processador com líquido e um radiador.",
       ],
       ["fans", "Ventoinhas (fans)", "Fazem o ar circular dentro do gabinete."],
     ],
