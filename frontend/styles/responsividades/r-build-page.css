@@ -1,14 +1,13 @@
 #build-page { height: auto; padding: 40px var(--page-gutter) 72px; gap: 48px; }
-#build-page-h1 { text-align: center; }
-#build-page-p { width: min(640px, 100%); }
 #build-container { min-width: 0; }
 .build-entry-actions { max-width: 100%; }
-@media (max-width: 900px) { #build-page-h1 { font-size: 2.2rem; } #build-page-p { font-size: .95rem; } }
+@media (max-width: 900px) { #build-page-h1 { font-size: 2.2rem; } }
 @media (max-width: 600px) {
   #build-page { padding-block: 36px 96px; gap: 32px; }
-  #build-container { gap: 24px; }
-  .build-entry-actions { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .build-entry-card { padding: 24px; }
-  .build-entry-card a { width: 100%; }
+  #build-container { gap: 16px; }
+  .build-entry-actions { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .build-entry-card { padding: 16px; }
+  .build-entry-card h3, .build-entry-card p { margin-bottom: 8px; }
+  .build-entry-card p { line-height: 1.5; }
 }
-@media (max-width: 580px) { #build-page-h1 { font-size: 1.7rem; } #build-page-p { font-size: .85rem; } }
+@media (max-width: 580px) { #build-page-h1 { font-size: 1.7rem; } }

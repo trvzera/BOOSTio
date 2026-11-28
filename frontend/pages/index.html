@@ -77,7 +77,7 @@
       <p id="main-description" class="font-2-s">A BOOSTio é uma plataforma que simplifica a montagem de computadores,
         ajudando você a escolher as peças ideais com base no seu objetivo,
         orçamento e necessidade, tudo com precisão e confiança.</p>
-      <a href="./formulario.html" class="btn-primary" aria-label="Monte o seu computador: ir para o formulário de montagem">Monte o seu</a>
+      <a href="#build-page" class="btn-primary" aria-label="Monte o seu computador: ver opções de montagem">Monte o seu</a>
     </section>
 
     <section id="about-page">
@@ -86,7 +86,7 @@
           <h2 class="about-title font-1-xl">Nós somos a <span>BOOSTio</span><br> Seja muito bem-vindo(a)!</h2>
           <p class="font-2-s">A BOOSTio é uma plataforma desenvolvida para simplificar a montagem e o upgrade de computadores. Através de uma interface intuitiva e formulários inteligentes, selecionamos para você a <span>sua máquina ideal.</span></p>
           <p class="font-2-s">Nosso objetivo é democratizar o acesso ao hardware de alta performance, permitindo que usuários com qualquer nível de conhecimento configurem o setup ideal de forma segura, visual e eficiente.</p>
-          <a href="./formulario.html" class="btn-primary" aria-label="Monte o seu computador: ir para o formulário de montagem">Monte o seu</a>
+          <a href="#build-page" class="btn-primary" aria-label="Monte o seu computador: ver opções de montagem">Monte o seu</a>
         </div>
         <span id="about-line"></span>
         <video id="pc-video" muted playsinline preload="none" poster="../imgs/pc-poster.jpg" data-src="../video/pc.webm" aria-hidden="true" tabindex="-1"></video>
@@ -152,28 +152,22 @@
       </div>
     </section>
 
-    <section id="build-page">
+    <section id="build-page" aria-labelledby="build-page-h1" tabindex="-1">
       <div id="build-container" data-reveal>
-        <div class="build-entry-copy">
-          <span class="build-entry-label font-1-xs">Comece sua build</span>
-          <h2 id="build-page-h1" class="font-1-xl">Monte da forma que <span>preferir</span></h2>
-          <p class="font-2-s" id="build-page-p">Receba uma sugestão a partir das suas necessidades ou escolha cada componente por conta própria.</p>
-          <a class="btn-secondary" href="./configuracoes-prontas.html" aria-label="Explorar builds prontas">Explorar builds prontas</a>
-        </div>
+        <h2 id="build-page-h1" class="font-1-xl">Monte da forma que <span>preferir</span></h2>
         <div class="build-entry-actions">
           <article class="build-entry-card glass-card">
-            <span class="build-entry-number font-1-xs">01 · Com orientação</span>
-            <h3 class="font-1-l">Responda o formulário</h3>
-            <p class="font-2-s">Informe seu orçamento, objetivo e as peças que já possui para encontrar uma configuração para você.</p>
+            <h3 class="font-1-l">Montagem inteligente</h3>
+            <p class="font-2-s">Receba uma sugestão de peças de acordo com seu uso e orçamento.</p>
             <a href="./formulario.html" class="btn-primary" aria-label="Responder formulário para montar a build">Responder formulário</a>
           </article>
           <article class="build-entry-card glass-card">
-            <span class="build-entry-number font-1-xs">02 · Montagem manual</span>
-            <h3 class="font-1-l">Escolha suas peças</h3>
-            <p class="font-2-s">Monte manualmente, escolhendo peça por peça e verificando a compatibilidade da configuração.</p>
+            <h3 class="font-1-l">Montagem manual</h3>
+            <p class="font-2-s">Escolha cada peça e acompanhe os avisos de compatibilidade.</p>
             <a href="./configuracao-build.html" class="btn-ghost" aria-label="Selecionar peças manualmente para a build">Selecionar peças</a>
           </article>
         </div>
+        <a class="btn-secondary" href="./configuracoes-prontas.html" aria-label="Explorar builds prontas">Explorar builds prontas</a>
       </div>
       <footer>
         <div id="top-footer">
@@ -185,7 +179,7 @@
             <h2 class="font-1-l">Páginas</h2>
             <ul id="footer-nav-ul">
               <li class="footer-item"><a href="./index.html" aria-label="Ir para Landing page" class="font-2-s">Landing page</a></li>
-              <li class="footer-item"><a href="./formulario.html" aria-label="Ir para o formulário de montagem" class="font-2-s">Montagem</a></li>
+              <li class="footer-item"><a href="#build-page" aria-label="Ver opções de montagem" class="font-2-s">Montagem</a></li>
               <li class="footer-item"><a href="./builds.html" aria-label="Ir para Minhas builds" class="font-2-s">Minhas builds</a></li>
             </ul>
           </nav>
