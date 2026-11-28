@@ -49,8 +49,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     ).then(animacao => {
       ltCheck = animacao;
       const pronto = () => {
-        document.querySelector("#terms-checkbox-animation").setAttribute("data-ready", "");
         ltCheck?.goToAndStop(termosCheck.checked ? ltCheck.totalFrames - 1 : 0, true);
+        document.querySelector("#terms-checkbox-animation").setAttribute("data-ready", "");
       };
       if (ltCheck?.isLoaded) pronto(); else ltCheck?.addEventListener("DOMLoaded",pronto);
     }).catch(() => {});

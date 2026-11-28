@@ -103,16 +103,11 @@
   flex-basis: 30px;
   border-radius: 4px;
 }
-.pieces-grid .choice-control-lottie.lottie-ready {
-  border: 0;
-}
+.pieces-grid .choice-control-lottie,
 .pieces-grid .option-card > input:checked + label .choice-control-lottie {
-  border-width: 1px;
-  background: none;
-}
-.pieces-grid .option-card > input:checked + label .choice-control-lottie.lottie-ready {
   border: 0;
 }
+.choice-control-lottie { position: relative; }
 .pieces-grid .choice-control-lottie svg {
   display: block;
   width: 100%;

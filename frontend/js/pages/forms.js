@@ -17,7 +17,7 @@ import { acompanharCarregamento } from "../components/page-loading.js";
 import { criarBuild, verificarEspacoBuild, catalogoBuilds } from "../api/build/builds.js";
 import { pecasPropriasFormulario, reconhecerPecaPropria, categoriaPecaPropria } from "../build/pecas-proprias.js";
 import { buscarUsuarioLogado } from "../api/usuario/buscarUsuarioLogado.js";
-import { iconeAnimado, iniciarIcones } from "../components/ui.js";
+import { iconeAnimado, iconeEstatico, iniciarIcones } from "../components/ui.js";
 import { iniciarControlesNumericos } from "../components/number-stepper.js";
 import { atualizarValor } from "../components/value-transition.js";
 import { anunciarStatus, cancelarAnuncioStatus } from "../components/status-messages.js";
@@ -123,7 +123,9 @@ document.addEventListener("DOMContentLoaded", async () => {
           ? detalhePecaHtml(valor, titulo)
           : "";
 
-        return `<div class="option-card${detalhe ? " has-piece-detail" : ""}"${atributosPeca}><input type="${tipo}" name="${pergunta.chave}" id="${valor}" value="${valor}" ${selecionada ? "checked" : ""}><label for="${valor}"><span class="choice-control ${pergunta.multipla ? "choice-control-lottie" : ""}" ${pergunta.multipla ? `id="check-${valor}"` : ""} aria-hidden="true"></span><span><span class="option-title font-1-m-b">${titulo}</span>${descricao ? `<span class="option-desc font-2-xs"${pergunta.chave === "pecas" ? " data-knowledge-beginner" : ""}>${descricao}</span>` : ""}</span></label>${detalhe}</div>`;
+        const checkbox = pergunta.multipla ? `<span class="choice-control choice-control-lottie" id="check-${valor}" aria-hidden="true">${iconeEstatico("checkbox")}</span>`
+          : '<span class="choice-control" aria-hidden="true"></span>';
+        return `<div class="option-card${detalhe ? " has-piece-detail" : ""}"${atributosPeca}><input type="${tipo}" name="${pergunta.chave}" id="${valor}" value="${valor}" ${selecionada ? "checked" : ""}><label for="${valor}">${checkbox}<span><span class="option-title font-1-m-b">${titulo}</span>${descricao ? `<span class="option-desc font-2-xs"${pergunta.chave === "pecas" ? " data-knowledge-beginner" : ""}>${descricao}</span>` : ""}</span></label>${detalhe}</div>`;
       })
       .join("");
   }

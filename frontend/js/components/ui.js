@@ -10,22 +10,22 @@ const arquivos = {
   gamepad:"gamepad.json", microchip:"microchip.json", handsparkle:"handsparkle.json", normalhand:"normalhand.json",
   lock:"buildLock.json", visibility:"buildPublic.json", pencil:"buildPencil.json", clone:"buildClone.json", copy:"buildCopy.json", download:"buildDownload.json",
 };
-const setaEstatica = caminho => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + caminho + '"/></svg>';
-const alternativas = {plus:"+",trash:"×",cart:"↗",import:"→",arrow:setaEstatica("M4 12h15m-6-6 6 6-6 6"),chevron:setaEstatica("m6 9 6 6 6-6"),checkbox:"✓",
-  toggle:'<svg viewBox="0 0 28 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="26" height="14" rx="7"/><circle cx="8" cy="8" r="4.5" fill="currentColor" stroke="none"/></svg>',
-  lock:"▣",visibility:"◉",pencil:"✎",clone:"▢",copy:"⧉",download:"↓",
-  dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/></svg>',
-  hamburger:"☰",login:"→",signup:"+",build:"▦",
-  admin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>',
-  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="6" r="4"/><path d="M2 21v-3a7 7 0 0 1 10-6.3M16 12v2m0 6v2m-5-5h2m6 0h2m-8.5-3.5 1.4 1.4m4.2 4.2 1.4 1.4m0-7-1.4 1.4m-4.2 4.2-1.4 1.4"/><circle cx="16" cy="17" r="3"/></svg>',
-  profile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></svg>',logout:"←",
-  circledot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>',
-  magnifying:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>',
-  gamepad:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10c2 0 3 2 3.5 4l1 6a2.5 2.5 0 0 1-4 2L15 17H9l-2.5 2a2.5 2.5 0 0 1-4-2l1-6C4 9 5 7 7 7Z"/><path d="M8 10v5m-2.5-2.5h5"/><circle cx="16" cy="11" r=".8" fill="currentColor"/><circle cx="18" cy="14" r=".8" fill="currentColor"/></svg>',
-  microchip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg>',
-  handsparkle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20v-4h4l3-3h3a2 2 0 0 1 0 4h-2m-4 3h9l5-5a2 2 0 0 0-3-2l-3 3M5 3v4m-2-2h4m10-3 1.2 3.8L22 7l-3.8 1.2L17 12l-1.2-3.8L12 7l3.8-1.2Z"/></svg>',
-  normalhand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 12V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-3L3 13a1.5 1.5 0 0 1 2-2l2 2"/></svg>',
-  magic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 20 12-12 4 4L8 24M4 3v6M1 6h6M18 1v6M15 4h6"/></svg>'};
+const sprite = new URL("../../lottie/icones-estaticos.svg", import.meta.url).href;
+const iconesComEstado = new Set(["checkbox","chevron","circledot","hamburger","profile","toggle"]);
+const iconeAdmin = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>';
+
+export function iconeEstatico(nome) {
+  if (nome === "admin") return '<span class="ui-icon-fallback" aria-hidden="true">' + iconeAdmin + '</span>';
+  const arquivo = arquivos[nome];
+  if (!arquivo) return "";
+  const id = arquivo.slice(0,-5);
+  const svg = (identificador,classe) =>
+    '<svg class="' + classe + '" focusable="false"><use href="' + sprite + '#' + identificador + '"></use></svg>';
+  const normal = svg(id,"ui-icon-normal");
+  const ativo = iconesComEstado.has(nome) ? svg(id+"-ativo","ui-icon-active") : "";
+  return '<span class="ui-icon-fallback" aria-hidden="true">' + normal + ativo + '</span>';
+}
+
 const ativos = new Map();
 let sequencia = 0, iniciada = false;
 
@@ -34,7 +34,7 @@ export function iconeAnimado(nome, direcao = "internal", {invertido = false} = {
   return '<span class="ui-lottie" data-lottie="' + nome + '"' +
     (nome === "arrow" ? ' data-direction="' + orientacao + '"' : "") +
     (invertido ? ' data-lottie-reversed="true"' : "") +
-    ' aria-hidden="true"><span class="ui-icon-fallback">' + (alternativas[nome] || "") + '</span></span>';
+    ' aria-hidden="true">' + iconeEstatico(nome) + '</span>';
 }
 export function iniciarIcones(raiz = document) {
   iniciarImagens(raiz);

@@ -44,8 +44,9 @@ test("categorias de melhorias usam o checkbox Lottie compartilhado e a cor primÃ
   assert.match(js,/CATEGORIAS\.map\(categoria => '<label class="ui-check"><input type="checkbox"/);
   assert.match(js,/iconeAnimado\("checkbox"\) \+ '<span>' \+ categoria\.nome/);
   assert.match(css,/\.ui-check > input \{ width: 100%; height: 100%;[^}]*accent-color: var\(--cor-p1\)/);
-  assert.match(css,/input:checked \+ \.ui-lottie svg path\[stroke\][^{]+\{ stroke: var\(--cor-p1\); \}/);
-  assert.match(css,/input:checked \+ \.ui-lottie svg path\[fill\][^{]+\{ fill: var\(--cor-p6\); \}/);
+  assert.match(css,/input:checked \+ \.ui-lottie \{[^}]*--ui-checkbox-stroke: var\(--cor-p1\);[^}]*--ui-checkbox-fill: var\(--cor-p6\);/);
+  assert.match(css,/svg path\[stroke\][^{]+\{ stroke: var\(--ui-checkbox-stroke\); \}/);
+  assert.match(css,/svg path\[fill\][^{]+\{ fill: var\(--ui-checkbox-fill\); \}/);
   assert.doesNotMatch(css,/var\(--cor-s\d/);
 });
 
