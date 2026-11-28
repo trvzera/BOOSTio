@@ -24,7 +24,7 @@ export const perguntas = [
     tag: "Etapa 03",
     titulo: "O que você já possui?",
     descricao:
-      "Selecione as peças que vai reaproveitar e informe os modelos. Começando do zero? Marque a primeira opção.",
+      "Marque as peças que já tem e informe os modelos. Começando do zero? Escolha “Ainda não tenho peças”.",
     multipla: true,
     opcoes: [
       ["nenhuma", "Ainda não tenho peças"],

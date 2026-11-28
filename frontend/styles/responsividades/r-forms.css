@@ -91,7 +91,6 @@
   .form-page #question-info .question-intro > p { font-size: .875rem; line-height: 1.6; }
   .form-page .manual-build h2, .form-page .manual-build p { display: none; }
   .form-page .manual-build { max-width: none; }
-  .form-page .manual-build .btn-ghost { justify-self: start; padding: 8px 0; font-size: .75rem; border: 0; background: none; }
   .form-page .site-menu-toggle { width: 40px; height: 40px; }
   .form-page .site-menu-toggle .ui-lottie { width: 30px; height: 30px; }
   .form-page .site-menu-panel { bottom: 52px; }

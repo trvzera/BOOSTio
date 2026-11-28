@@ -18,6 +18,7 @@ import { criarBuild, verificarEspacoBuild, catalogoBuilds } from "../api/build/b
 import { pecasPropriasFormulario, reconhecerPecaPropria, categoriaPecaPropria } from "../build/pecas-proprias.js";
 import { buscarUsuarioLogado } from "../api/usuario/buscarUsuarioLogado.js";
 import { iconeAnimado, iconeEstatico, iniciarIcones } from "../components/ui.js";
+import { iniciarDetalhesAnimados } from "../components/animated-details.js";
 import { iniciarControlesNumericos } from "../components/number-stepper.js";
 import { atualizarValor } from "../components/value-transition.js";
 import { anunciarStatus, cancelarAnuncioStatus } from "../components/status-messages.js";
@@ -49,6 +50,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const animacoesCheckbox = new Map();
   const estadosCheckbox = new Map();
   const paginaConfiguracaoBuild = "./configuracao-build.html";
+  const linkMontagemManual = `<a href="${paginaConfiguracaoBuild}" class="btn-ghost manual-build-link" aria-label="Montar manualmente no editor de build">Montar manualmente ${iconeAnimado("arrow")}</a>`;
   const moeda = new Intl.NumberFormat("pt-BR", {
     style: "currency",
     currency: "BRL",
@@ -91,7 +93,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     painel.classList.remove("question-enter");
     void painel.offsetWidth;
     painel.classList.add("question-enter");
-    painel.innerHTML = `<div class="question-intro"><span class="question-tag font-1-xs">Montagem inteligente · ${pergunta.tag}</span><h1 class="font-1-xl">${pergunta.titulo}</h1><p class="font-2-s">${pergunta.descricao}</p></div><div class="manual-build"><a href="./configuracao-build.html" class="btn-ghost" aria-label="Montar manualmente no editor de build">Prefere escolher as peças? Montar manualmente</a></div>`;
+    const acesso = pergunta.chave === "pecas" ? "" : `<div class="manual-build">${linkMontagemManual}</div>`;
+    painel.innerHTML = `<div class="question-intro"><span class="question-tag font-1-xs">Montagem inteligente · ${pergunta.tag}</span><h1 class="font-1-xl">${pergunta.titulo}</h1><p class="font-2-s">${pergunta.descricao}</p></div>${acesso}`;
   }
 
   function ajudaEtapaHtml(pergunta) {
@@ -236,6 +239,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       </div>
       ${pergunta.chave === "aparencia" ? '<p class="question-scroll-cue font-2-xs" id="appearance-scroll-help"><span aria-hidden="true">↓</span> Role nesta área para ver todas as opções de cor, tamanho e estilo.</p>' : ""}
       <div class="question-options-scroll" role="region" aria-label="Respostas da etapa ${indiceAtual + 1}"${pergunta.chave === "aparencia" ? ' aria-describedby="appearance-scroll-help"' : ""} tabindex="0">
+      ${pergunta.chave === "pecas" ? `<details class="owned-build-tip" data-animated-details>
+        <summary class="font-1-s">Já tenho todas as peças ${iconeAnimado("chevron")}</summary>
+        <div class="owned-build-tip-content">
+          <p class="font-2-xs">Registre suas peças e confira a compatibilidade no editor.</p>
+          ${linkMontagemManual}
+        </div>
+      </details>` : ""}
       ${pergunta.chave === "orcamento" ? `<div class="budget-fields">${campos}${rangeHtml()}</div>` : campos}
       ${pergunta.chave === "perifericos" ? '<div id="perifericos-fields"></div>' : ""}
       ${ajudaEtapaHtml(pergunta)}
@@ -267,7 +277,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       iniciarCheckboxesLottie(geracao).catch(() => {});
     }
     iniciarControlesNumericos(conteudo);
+    iniciarDetalhesAnimados(conteudo);
     iniciarIcones(conteudo);
+    iniciarIcones(painel);
     ajustarGuiasConhecimento(conteudo);
     posicionarComplementos();
   }
