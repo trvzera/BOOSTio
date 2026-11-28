@@ -130,14 +130,14 @@ test("tooltip não gera novas mutações ao repetir o mesmo motivo", () => {
   definirTextoSeMudou(elemento,"Aguarde o envio.");
   assert.equal(escritas,2);
 });
-test("visitante não entra em loop no login e só recebe Entrar/Criar conta no menu", () => {
+test("visitante não entra em loop no login e tem atalho público de montagem", () => {
   assert.equal(redirecionamentoSessao("login.html",false),null);
   assert.equal(redirecionamentoSessao("signin.html",false),null);
   assert.equal(redirecionamentoSessao("formulario.html",false),"login.html");
   assert.equal(redirecionamentoSessao("configuracoes.html",false),"login.html");
   assert.equal(redirecionamentoSessao("login.html",true),"index.html");
   assert.deepEqual(linksVisitante.map(link => link.pagina),["login.html","signin.html"]);
-  assert.ok(linksAutenticado.every(link => !link.pagina.includes("#")));
+  assert.equal(linksAutenticado.find(link => link.rotulo === "Monte o seu")?.pagina,"index.html#build-page");
 });
 test("home mantém velocidade fixa; apenas editor/catálogo/peça aceleram", () => {
   for (const visitada of [true,false]) for (const cache of [true,false]) {
