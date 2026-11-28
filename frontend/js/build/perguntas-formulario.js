@@ -16,16 +16,7 @@ export const perguntas = [
     tag: "Etapa 02",
     titulo: "Quanto você pode gastar no computador?",
     descricao:
-      "Defina seu limite total. O mínimo para as peças depende do uso escolhido; a reserva de periféricos sai desse mesmo valor.",
-    opcoes: [
-      ["ate-3000", "Até R$ 3.000", "Configuração essencial e econômica."],
-      ["3000-5000", "Até R$ 5.000", "Desempenho equilibrado para o dia a dia."],
-      [
-        "5000-8000",
-        "Até R$ 8.000",
-        "Mais potência para jogos e tarefas exigentes.",
-      ],
-    ],
+      "Escolha uma das faixas ou digite seu limite total. Se incluir periféricos, a reserva deles sai desse mesmo valor.",
   },
   {
     chave: "pecas",

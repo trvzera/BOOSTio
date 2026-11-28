@@ -4,12 +4,12 @@ import { normalizarRede, vincularRede } from "../build/rede.js";
 import { normalizarAparencia, aparenciaHtml, atualizarGuiaPorteGabinete } from "../build/aparencia.js";
 import { prioridadesUso, orientacoesEtapas } from "../build/uso-formulario.js";
 import { perguntas, exemplosPecas } from "../build/perguntas-formulario.js";
-import { perfisUso, minimoUso, orcamentoInicialUso } from "../build/perfis-uso.js";
+import { perfisUso, minimoUso } from "../build/perfis-uso.js";
 import { comprimentosCabosCatalogo, validarCaboFormulario } from "../build/cabos-formulario.js";
 import { ajustarGuiasConhecimento } from "../conta/preferencias-uso.js";
 import { iniciarImagens } from "../build/imagens-produtos.js";
 import { planejamentoLocal } from "../build/planejamento.js";
-import { orcamentoValido, dividirOrcamento, avaliarOrcamentoGeracao } from "../build/orcamento-formulario.js";
+import { orcamentoValido, dividirOrcamento, avaliarOrcamentoGeracao, faixasOrcamentoFormulario, FAIXA_ORCAMENTO_PADRAO } from "../build/orcamento-formulario.js";
 import { feedbackGeracao } from "../build/generation-feedback.js";
 import { confirmarPrioridadeMontagem, prioridadeMontagemValida } from "../build/generation-priority.js";
 import { carregarPerfil } from "../conta/perfil.js";
@@ -36,14 +36,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   const reproduzirFundo = criarFundoFormulario(document.querySelector("[data-form-background]"));
   await acompanharCarregamento(carregarPerfil().catch(() => null));
   const planejamento = planejamentoLocal();
-  const respostas = {rede:normalizarRede(),aparencia:normalizarAparencia(),orcamento:"ate-3000",orcamentoPersonalizado:3000,orcamentoAlterado:false};
+  const respostas = {rede:normalizarRede(),aparencia:normalizarAparencia(),orcamento:FAIXA_ORCAMENTO_PADRAO};
   let cabosDisponiveis = [];
   let catalogoProprio;
   const carregarPecasProprias=()=>catalogoProprio??=catalogoBuilds().then(r=>r.pecas).catch(e=>{catalogoProprio=null;throw e;});
   if (planejamento.usarBudget && planejamento.budget != null) {
     respostas.orcamento = "personalizado";
     respostas.orcamentoPersonalizado = planejamento.budget;
-    respostas.orcamentoAlterado = true;
   }
   let indiceAtual = 0;
   let geracaoPergunta = 0;
@@ -54,6 +53,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     style: "currency",
     currency: "BRL",
     maximumFractionDigits: 2,
+  });
+  const moedaFaixa = new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+    maximumFractionDigits: 0,
   });
 
   function escaparHtml(valor = "") {
@@ -112,8 +116,12 @@ document.addEventListener("DOMContentLoaded", async () => {
       ? respostas.pecas || []
       : [respostas[pergunta.chave]];
     const tipo = pergunta.multipla ? "checkbox" : "radio";
-    return pergunta.opcoes
-      .filter(([valor]) => pergunta.chave !== "orcamento" || faixas[valor] >= minimoUso(respostas.objetivo))
+    const opcoes = pergunta.chave === "orcamento"
+      ? Object.entries(faixasOrcamentoFormulario(respostas.objetivo)).map(([faixa, valor]) => [
+        faixa, `${faixa === "orcamento-minimo" ? "Mínimo" : "Até"} ${moedaFaixa.format(valor)}`,
+      ])
+      : pergunta.opcoes;
+    return opcoes
       .map(([valor, titulo, descricao]) => {
         const selecionada = selecionadas.includes(valor);
         const atributosPeca = pergunta.chave === "pecas"
@@ -140,7 +148,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function rangeHtml() {
-    const recebido = respostas.orcamentoPersonalizado ?? orcamentoInicialUso(respostas.objetivo);
+    const recebido = valorOrcamento();
     const valor = Number.isFinite(recebido) ? recebido : "";
     const maximo = Math.max(20000,valor);
     const isActive = respostas.orcamento === "personalizado" ? "active" : "";
@@ -184,8 +192,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     iniciarControlesNumericos(alvo); iniciarIcones(alvo); atualizarReserva();
   }
 
-  const faixas = {"ate-3000":3000,"3000-5000":5000,"5000-8000":8000};
-  const valorOrcamento = () => respostas.orcamento === "personalizado" ? respostas.orcamentoPersonalizado : faixas[respostas.orcamento];
+  const valorOrcamento = () => respostas.orcamento === "personalizado"
+    ? respostas.orcamentoPersonalizado
+    : faixasOrcamentoFormulario(respostas.objetivo)[respostas.orcamento];
   function atualizarReserva(anunciar = false) {
     const valor = valorOrcamento() || 0;
     const percentual = respostas.incluirPerifericos ? respostas.percentualPerifericos ?? 20 : 0;
@@ -203,7 +212,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function progressoRange(valor) {
-    return Number.isFinite(valor) ? Math.min(100,Math.max(0,(valor - minimoUso(respostas.objetivo)) / (Math.max(20000,respostas.orcamentoPersonalizado || 0) - minimoUso(respostas.objetivo)) * 100)) : 0;
+    return Number.isFinite(valor) ? Math.min(100,Math.max(0,(valor - minimoUso(respostas.objetivo)) / (Math.max(20000,valor) - minimoUso(respostas.objetivo)) * 100)) : 0;
   }
 
   function renderizarPergunta() {
@@ -479,21 +488,17 @@ document.addEventListener("DOMContentLoaded", async () => {
       sincronizarCamposDetalhesPecas();
     }
     if (pergunta.chave === "objetivo") {
-      if (!respostas.orcamentoAlterado) {
-        const inicial=orcamentoInicialUso(respostas.objetivo);
-        respostas.orcamento=inicial===3000?"ate-3000":"personalizado";
-        respostas.orcamentoPersonalizado=inicial;
-      }
       atualizarPrioridadeUso();
     }
     if (pergunta.chave === "perifericos") renderizarCamposPerifericos();
     if (pergunta.chave === "orcamento") {
-      respostas.orcamentoAlterado = true;
-      const valor = faixas[input.value];
-      respostas.orcamentoPersonalizado = valor;
+      const valor = valorOrcamento();
+      const slider = conteudo.querySelector("#budget-range");
       conteudo.querySelector("#budget-input").value = valor;
       conteudo.querySelector("#budget-input").dispatchEvent(new Event("change",{bubbles:true}));
-      conteudo.querySelector("#budget-range").value = valor;
+      slider.max = 20000;
+      slider.value = valor;
+      slider.style.setProperty("--range-progress", `${progressoRange(valor)}%`);
       atualizarValor(conteudo.querySelector("#budget-value"),moeda.format(valor),valor);
       const budgetRange = conteudo.querySelector(".budget-range");
       if (budgetRange) budgetRange.classList.remove("active");
@@ -504,7 +509,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function atualizarRange(evento) {
-    respostas.orcamentoAlterado = true;
     respostas.orcamentoPersonalizado = evento.target.valueAsNumber;
     respostas.orcamento = "personalizado";
     atualizarValor(conteudo.querySelector("#budget-value"),Number.isFinite(respostas.orcamentoPersonalizado) ? moeda.format(respostas.orcamentoPersonalizado) : "Informe um valor",respostas.orcamentoPersonalizado);
@@ -603,8 +607,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         mensagem.textContent = frases[++frase % frases.length];
         conteudo.querySelector("#generation-elapsed").textContent=`${Math.floor((Date.now()-inicio)/1000)} s decorridos · A seleção pode incluir uma revisão automática. Não é necessário reenviar.`;
       },4000);
-      const orcamento = respostas.orcamento === "personalizado"
-        ? respostas.orcamentoPersonalizado : faixas[respostas.orcamento];
+      const orcamento = valorOrcamento();
       const utilidade = perguntas[0].opcoes.find(opcao => opcao[0] === respostas.objetivo)?.[1] || respostas.objetivo;
 
       const resposta = await criarBuild({nome: `PC para ${utilidade}`, descricao: `Montagem para ${utilidade}.`, utilidade, orcamento,

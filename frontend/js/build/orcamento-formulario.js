@@ -4,6 +4,15 @@ export const MINIMO_PC_GERACAO = 2500;
 export const MINIMO_PERIFERICOS_GERACAO = 500;
 export const MINIMO_PERCENTUAL_PERIFERICOS = 10;
 export const MAXIMO_PERCENTUAL_PERIFERICOS = 40;
+export const FAIXA_ORCAMENTO_PADRAO = "orcamento-medio";
+
+export function faixasOrcamentoFormulario(objetivo) {
+  return {
+    "orcamento-minimo": minimoUso(objetivo),
+    [FAIXA_ORCAMENTO_PADRAO]: 5000,
+    "orcamento-maior": 8000,
+  };
+}
 
 export function orcamentoValido(valor) {
   return typeof valor === "number" && Number.isFinite(valor) && valor > 0 && valor <= 1000000 &&

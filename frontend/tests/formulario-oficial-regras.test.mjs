@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { perguntas } from "../js/build/perguntas-formulario.js";
 import { perfisUso } from "../js/build/perfis-uso.js";
-import { avaliarOrcamentoGeracao } from "../js/build/orcamento-formulario.js";
+import { avaliarOrcamentoGeracao, faixasOrcamentoFormulario, FAIXA_ORCAMENTO_PADRAO } from "../js/build/orcamento-formulario.js";
 import {
   comprimentosCabosCatalogo,
   validarCaboFormulario,
@@ -21,14 +21,17 @@ test("oficial oferece os sete usos aprovados, sem fluxo de notebook", () => {
     ["objetivo", "orcamento", "pecas", "perifericos", "rede", "aparencia"],
   );
   for (const uso of ["jogos", "edicao-video", "modelagem-3d", "programacao"]) {
+    assert.deepEqual(Object.values(faixasOrcamentoFormulario(uso)), [3500, 5000, 8000]);
     assert.equal(avaliarOrcamentoGeracao(3499, 0, uso).valido, false);
     assert.equal(avaliarOrcamentoGeracao(3500, 0, uso).valido, true);
   }
   for (const uso of ["planilhas", "estudos", "todos"]) {
+    assert.deepEqual(Object.values(faixasOrcamentoFormulario(uso)), [2500, 5000, 8000]);
     assert.equal(avaliarOrcamentoGeracao(2499, 0, uso).valido, false);
     assert.equal(avaliarOrcamentoGeracao(2500, 0, uso).valido, true);
   }
   assert.equal(avaliarOrcamentoGeracao(4000, 20, "jogos").valido, false);
+  assert.equal(faixasOrcamentoFormulario("jogos")[FAIXA_ORCAMENTO_PADRAO], 5000);
   for (const pct of [1, 9, 41, 99])
     assert.equal(avaliarOrcamentoGeracao(10000, pct, "estudos").valido, false);
 });
