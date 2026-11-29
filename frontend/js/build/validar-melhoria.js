@@ -47,7 +47,7 @@ export function avaliarTrocaMelhoria(build,candidata,catalogo,{modo = "substitui
     && String(peca.part_number).trim().toUpperCase() === String(candidata.part_number).trim().toUpperCase()))
     return bloquear("mesma-peca","Este modelo já está na build. Ajuste sua quantidade no editor, sem substituir a categoria inteira.");
 
-  function minimo(campo,rotulo,{somar = false} = {}) {
+  function minimo(campo,rotulo,{somar = false,benchmark = false} = {}) {
     const nova = NUMERO(candidata[campo]);
     const valores = atuais.map(({peca,quantidade}) => {
       const valor = NUMERO(peca[campo]);
@@ -57,10 +57,11 @@ export function avaliarTrocaMelhoria(build,candidata,catalogo,{modo = "substitui
       return desconhecida("Faltam dados de " + rotulo + " para comparar as peças com segurança.");
     const antes = somar ? valores.reduce((total,valor) => total + valor,0) : Math.max(...valores);
     if (!Number.isFinite(antes)) return desconhecida("Os valores atuais de " + rotulo + " não são válidos para comparar.");
+    if (benchmark) benchmarks.push({campo,antes,depois:nova});
     if (nova > antes) ganhos.push({criterio:rotulo,antes,depois:nova});
     return nova < antes ? regrediu(rotulo + " (de " + antes + " para " + nova + ")") : null;
   }
-  const ganhos = [];
+  const ganhos = [], benchmarks = [];
   const aprovar = motivo => ganhos.length ? {permitida:true,codigo:"melhoria",motivo,ganhos} : equivalente();
 
   if (categoria === "memoria_ram") {
@@ -107,12 +108,13 @@ export function avaliarTrocaMelhoria(build,candidata,catalogo,{modo = "substitui
       || (peca.benchmark_referencia_em ?? null) !== (candidata.benchmark_referencia_em ?? null)))
       return desconhecida("Faltam benchmarks comparáveis: mesmo teste, fonte, versão e data de referência. Preço, nome e especificações isoladas não comprovam desempenho.");
     const erro = categoria === "processador"
-      ? minimo("benchmark_multi_core","pontuação de processamento com vários núcleos") || minimo("benchmark_single_thread","pontuação de processamento por núcleo")
-      : minimo("benchmark_g3d","pontuação gráfica 3D") || minimo("memoria_gb","memória da placa de vídeo em GB");
+      ? minimo("benchmark_multi_core","pontuação de processamento com vários núcleos",{benchmark:true})
+        || minimo("benchmark_single_thread","pontuação de processamento por núcleo",{benchmark:true})
+      : minimo("benchmark_g3d","pontuação gráfica 3D",{benchmark:true}) || minimo("memoria_gb","memória da placa de vídeo em GB");
     if (erro) return erro;
     // VRAM extra com a mesma pontuação não comprova ganho no processamento gráfico.
     if (categoria === "placa_video" && !ganhos.some(g => g.criterio === "pontuação gráfica 3D")) return equivalente();
-    return {...aprovar("Pontuação superior no mesmo benchmark, sem reduzir as demais métricas comparadas. Não representa um ganho de FPS garantido."),teste,fonte:candidata.benchmark_fonte};
+    return {...aprovar("Pontuação superior no mesmo benchmark, sem reduzir as demais métricas comparadas. Não representa um ganho de FPS garantido."),teste,fonte:candidata.benchmark_fonte,benchmarks};
   }
   return desconhecida("Ainda faltam critérios comparáveis desta categoria para descartar uma piora. Esta troca não será sugerida como melhoria.");
 }

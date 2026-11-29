@@ -19,6 +19,27 @@ const MOTIVO_BUDGET = "Informe um budget entre R$ 0,01 e R$ 1.000.000 para as no
 const centavos = valor => valor == null || String(valor).trim() === "" || !["number","string"].includes(typeof valor)
   || !Number.isFinite(Number(valor)) || Number(valor) < 0 ? null : Math.round(Number(valor) * 100);
 const valorMonetario = valor => moeda(valor / 100);
+const numeroBenchmark = new Intl.NumberFormat("pt-BR",{maximumFractionDigits:2});
+const percentualBenchmark = new Intl.NumberFormat("pt-BR",{style:"percent",maximumFractionDigits:1,signDisplay:"exceptZero"});
+const rotulosBenchmark = {
+  benchmark_multi_core:"CPU Mark · vários núcleos",
+  benchmark_single_thread:"Single Thread · um núcleo",
+  benchmark_g3d:"G3D Mark · gráficos 3D",
+};
+
+function benchmarkTrocaHtml(comparacao,id = "") {
+  if (!comparacao?.permitida || !comparacao.benchmarks?.length) return "";
+  return '<span class="upgrade-benchmark"' + (id ? ' id="' + h(id) + '"' : '') + '>'
+    + '<span class="upgrade-benchmark-heading">Pontuação no PassMark</span>'
+    + comparacao.benchmarks.map(({campo,antes,depois}) => {
+      const variacao = (depois - antes) / antes;
+      const delta = variacao === 0 ? "Sem mudança" : variacao < .0005 ? "Menos de +0,1%" : percentualBenchmark.format(variacao);
+      return '<span class="upgrade-benchmark-row"><span class="upgrade-benchmark-metric">' + rotulosBenchmark[campo] + '</span>'
+        + '<span><span>Atual</span><strong>' + numeroBenchmark.format(antes) + '</strong></span>'
+        + '<span><span>Sugerida</span><strong>' + numeroBenchmark.format(depois) + '</strong></span>'
+        + '<span><span>Diferença</span><strong data-increase="' + (variacao > 0) + '">' + delta + '</strong></span></span>';
+    }).join("") + '</span>';
+}
 
 
 export function abrirMelhorias(build,catalogo,aoAplicar) {
@@ -49,15 +70,15 @@ export function abrirMelhorias(build,catalogo,aoAplicar) {
     + '<label class="planning-field upgrade-real-budget" for="upgrade-real-budget"><span>Quanto deseja investir nas trocas?</span>'
     + '<input id="upgrade-real-budget" type="number" min="0.01" max="1000000" step="0.01" inputmode="decimal" value="'
     + h(budgetInicial ?? "") + '" placeholder="Ex.: 1500" aria-label="Orçamento para novas peças em reais" aria-describedby="upgrade-real-budget-help"><small id="upgrade-real-budget-help">Limite para a soma das peças novas. Não descontamos a venda das antigas. Frete à parte.</small></label>'
-    + '<label class="planning-field upgrade-real-search-field" for="upgrade-real-query"><span>Buscar nas sugestões</span>'
-    + '<input id="upgrade-real-query" class="input-text" type="search" maxlength="100" placeholder="Marca, modelo ou código da peça" aria-controls="upgrade-real-results" aria-describedby="upgrade-real-query-status"></label>'
-    + '<p class="planning-help" id="upgrade-real-query-status" hidden></p>'
     + '<ul class="upgrade-real-criteria" aria-label="Critérios das recomendações"><li>Ganho verificável</li><li>Soma dentro do orçamento</li><li>Conflitos conhecidos bloqueados</li></ul>'
     + '<details class="upgrade-real-filters" data-animated-details><summary><span>Peças que deseja melhorar</span><strong id="upgrade-real-category-count">3 selecionadas</strong><span class="upgrade-real-chevron" aria-hidden="true"></span></summary>'
     + '<fieldset class="upgrade-real-categories"><legend class="sr-only">Selecione uma ou mais categorias</legend>'
     + CATEGORIAS.map(categoria => '<label class="ui-check"><input type="checkbox" name="upgrade-real-category" value="' + categoria.id
       + '" ' + (categorias.has(categoria.id) ? 'checked' : '') + '>' + iconeAnimado("checkbox") + '<span>' + categoria.nome + '</span></label>').join("") + '</fieldset></details>'
     + '<details class="upgrade-real-help" data-animated-details><summary>Como escolhemos as melhorias'+iconeAnimado("chevron")+'</summary><p class="planning-help">As sugestões são ordenadas por preço, não por ganho de desempenho medido em jogos. CPU e GPU exigem pontuações superiores em benchmarks da mesma fonte, teste, versão e data de referência. RAM e discos precisam oferecer um ganho verificável sem reduzir os demais critérios. Expandir armazenamento aumenta a capacidade, não garante mais velocidade. Outras categorias sem critérios comparáveis não são sugeridas. BIOS, conectores ou medidas ausentes continuam como conferências pendentes na prévia; não são uma confirmação de compatibilidade.</p></details>'
+    + '<label class="planning-field upgrade-real-search-field" for="upgrade-real-query"><span>Buscar nas sugestões</span>'
+    + '<input id="upgrade-real-query" class="input-text" type="search" maxlength="100" placeholder="Marca, modelo ou código da peça" aria-controls="upgrade-real-results" aria-describedby="upgrade-real-query-status"></label>'
+    + '<p class="planning-help" id="upgrade-real-query-status" hidden></p>'
     + '<div class="upgrade-real-results" id="upgrade-real-results"></div></div></section>'
     + '<section class="upgrade-real-preview" id="upgrade-preview" aria-labelledby="upgrade-real-preview-title"><div class="upgrade-real-pane-heading"><h3 id="upgrade-real-preview-title" tabindex="-1">Sua prévia</h3><span>Antes de salvar</span></div>'
     + '<div class="upgrade-real-preview-scroll upgrade-real-scroll" tabindex="0" role="region" aria-label="Revisão das trocas e dos valores"><div id="upgrade-real-differences"></div><p class="planning-help" id="upgrade-real-apply-reason"></p></div></section></div>'
@@ -237,7 +258,7 @@ export function abrirMelhorias(build,catalogo,aoAplicar) {
           const depoisRam = categoria.id === "memoria_ram" ? informacoesRam(simulacao.build,catalogo).capacidade : null;
           detalhes.set(peca.id,{ganho:categoria.id === "memoria_ram"
             ? depoisRam > antesRam ? "RAM total: de " + antesRam + " GB para " + depoisRam + " GB." : "Maior frequência ou menor latência, sem reduzir a capacidade."
-            : resumoGanhoMelhoria(comparacao),pendentes:resumirCompatibilidade(simulacao.avaliacao).grupos.length});
+            : resumoGanhoMelhoria(comparacao),comparacao,pendentes:resumirCompatibilidade(simulacao.avaliacao).grupos.length});
           candidatas.push(peca);
         } catch (erro) { conflitos.add(erro.message); }
       }
@@ -276,15 +297,19 @@ export function abrirMelhorias(build,catalogo,aoAplicar) {
           const selecionada = categoria.id === 'memoria_ram' ? memorias.has(peca.id) : trocas.get(categoria.id) === peca.id;
           const acao = selecionada ? "Selecionada" : "Selecionar", preco = valorMonetario(centavos(peca.preco));
           const detalhe = detalhes.get(peca.id);
+          const benchmarkId = "upgrade-benchmark-" + encodeURIComponent(peca.id);
+          const benchmark = benchmarkTrocaHtml(detalhe.comparacao,benchmarkId);
           return '<button type="button" class="upgrade-real-candidate" data-upgrade-pick="' + h(peca.id)
             + '" data-upgrade-find="' + h(normalizarBuscaCatalogo([nome(peca),peca.part_number].filter(Boolean).join(" ")))
             + '" data-upgrade-category="' + categoria.id + '" aria-pressed="' + selecionada
-            + '" aria-label="' + h(nome(peca) + " · " + preco + " · " + (selecionada ? "Na prévia" : "Adicionar à prévia")) + '"><span class="upgrade-real-candidate-image">' + imagemPeca(peca) + '</span><span class="upgrade-real-candidate-copy"><strong>' + h(nome(peca))
-            + '</strong><span class="upgrade-real-gain">' + h(detalhe.ganho) + '</span>'
+            + '" aria-label="' + h(nome(peca) + " · " + preco + " · " + (selecionada ? "Na prévia" : "Adicionar à prévia")) + '"'
+            + (benchmark ? ' aria-describedby="' + h(benchmarkId) + '"' : '')
+            + '><span class="upgrade-real-candidate-image">' + imagemPeca(peca) + '</span><span class="upgrade-real-candidate-copy"><strong>' + h(nome(peca))
+            + '</strong>' + (benchmark ? '' : '<span class="upgrade-real-gain">' + h(detalhe.ganho) + '</span>')
             + (categoria.id === 'memoria_ram' ? '<span class="planning-help">' + h(peca.capacidade_gb) + ' GB · ' + h(peca.quantidade_pentes) + (Number(peca.quantidade_pentes) === 1 ? ' pente' : ' pentes') + ' · ' + h(peca.ddr) + ' · ' + h(peca.frequencia_mhz) + ' MHz</span>' : '')
             + '<span class="upgrade-real-candidate-price">' + h(preco) + '</span>'
             + (detalhe.pendentes ? '<span class="upgrade-real-pending">Compatibilidade parcial · confira a prévia</span>' : '')
-            + '</span><span class="upgrade-real-candidate-action">' + acao + '</span></button>';
+            + '</span>' + benchmark + '<span class="upgrade-real-candidate-action">' + acao + '</span></button>';
         }).join("") + '</div>' : '<p class="planning-help">' + h(motivoVazio) + '</p>')
         + (exclusoes ? '<p class="planning-help">' + h(exclusoes) + '</p>' : '')
         + (conflitos.size ? '<details class="upgrade-real-conflicts"><summary>Por que algumas opções não aparecem?</summary><ul>'
@@ -333,6 +358,9 @@ export function abrirMelhorias(build,catalogo,aoAplicar) {
     }
     const linhas = CATEGORIAS.filter(({id}) => trocas.has(id)).map(categoria => {
       const peca = pecaPorId(categoria.id,trocas.get(categoria.id)), preco = centavos(peca?.preco);
+      const benchmark = categoria.id === "processador" || categoria.id === "placa_video"
+        ? benchmarkTrocaHtml(avaliarTrocaMelhoria(original,peca,catalogo))
+        : "";
       if (modosDiscos.has(categoria.id)) {
         try { proxima = planejarMelhoriaDisco(proxima,peca,catalogo,{modo:modoTroca(categoria.id),quantidade:quantidadeTroca(categoria.id)}); }
         catch {   }
@@ -351,7 +379,7 @@ export function abrirMelhorias(build,catalogo,aoAplicar) {
       return '<article class="upgrade-real-difference"><div class="upgrade-real-difference-heading"><h4>' + categoria.nome + '</h4><button type="button" class="upgrade-real-remove" data-upgrade-remove="' + categoria.id + '" aria-label="Remover ' + h(categoria.nome) + ' da prévia">' + iconeAnimado("trash") + '</button></div><dl><div><dt>Antes</dt><dd>'
         + h(nomeAtual(original,categoria.id)) + (precoAntigo != null ? ' · ' + h(valorMonetario(precoAntigo)) : '')
         + '</dd></div><div class="upgrade-real-after"><dt>' + (modoTroca(categoria.id) === "adicionar" ? 'Acrescentar · atuais mantidos' : 'Substituir · 1 unidade/kit') + '</dt><dd>' + h(peca ? nome(peca) : "Modelo não encontrado no catálogo")
-        + ' · '+quantidadeTroca(categoria.id)+' unidade(s) · ' + h(preco != null ? valorMonetario(preco*quantidadeTroca(categoria.id)) : "Preço indisponível") + '</dd></div></dl>'
+        + ' · '+quantidadeTroca(categoria.id)+' unidade(s) · ' + h(preco != null ? valorMonetario(preco*quantidadeTroca(categoria.id)) : "Preço indisponível") + '</dd></div></dl>' + benchmark
         +(modosDiscos.has(categoria.id)&&modoTroca(categoria.id)==="adicionar"?'<div class="upgrade-ram-quantity"><button type="button" class="upgrade-real-remove" data-upgrade-disk-quantity="'+categoria.id+'" data-step="-1" data-upgrade-disk-limit="'+(quantidadeTroca(categoria.id)<=1?'Use remover para cancelar a seleção.':'')+'" aria-label="Diminuir quantidade de novos '+categoria.nome+'">−</button><span>'+quantidadeTroca(categoria.id)+' novo(s)</span><button type="button" class="upgrade-real-remove" data-upgrade-disk-quantity="'+categoria.id+'" data-step="1" data-upgrade-disk-limit="'+h(limiteAumentar)+'" aria-label="Adicionar mais uma unidade de '+h(nome(peca))+'">'+iconeAnimado('plus')+'</button></div>':'')
         + '</article>';
     }).join("");
@@ -435,7 +463,7 @@ export function abrirMelhorias(build,catalogo,aoAplicar) {
   campoBusca.addEventListener("input",() => {
     if (aplicando) return;
     filtrarSugestoes({abrirGrupos:true});
-    if (!statusBusca.hidden) anunciarStatus(statusBusca.textContent,{atraso:350});
+    anunciarStatus(statusBusca.textContent,{atraso:350});
     programarViewport();
   });
   dialogo.addEventListener("change",evento => {
