@@ -11,6 +11,7 @@ import { planejarMelhoriaDisco } from './melhorias-discos.js';
 import { atualizarValor, capturarValores, transicionarValores } from "../components/value-transition.js";
 import { anunciarStatus } from "../components/status-messages.js";
 import { resumirCompatibilidade } from "./resumo-compatibilidade.js";
+import { normalizarBuscaCatalogo } from "./catalogo-filtros.js";
 
 const CATEGORIAS = categoriasCatalogo;
 const MOTIVO_TRAVA = "Destranque a build para buscar e aplicar melhorias.";
@@ -48,6 +49,9 @@ export function abrirMelhorias(build,catalogo,aoAplicar) {
     + '<label class="planning-field upgrade-real-budget" for="upgrade-real-budget"><span>Quanto deseja investir nas trocas?</span>'
     + '<input id="upgrade-real-budget" type="number" min="0.01" max="1000000" step="0.01" inputmode="decimal" value="'
     + h(budgetInicial ?? "") + '" placeholder="Ex.: 1500" aria-label="Orçamento para novas peças em reais" aria-describedby="upgrade-real-budget-help"><small id="upgrade-real-budget-help">Limite para a soma das peças novas. Não descontamos a venda das antigas. Frete à parte.</small></label>'
+    + '<label class="planning-field upgrade-real-search-field" for="upgrade-real-query"><span>Buscar nas sugestões</span>'
+    + '<input id="upgrade-real-query" class="input-text" type="search" maxlength="100" placeholder="Marca, modelo ou código da peça" aria-controls="upgrade-real-results" aria-describedby="upgrade-real-query-status"></label>'
+    + '<p class="planning-help" id="upgrade-real-query-status" hidden></p>'
     + '<ul class="upgrade-real-criteria" aria-label="Critérios das recomendações"><li>Ganho verificável</li><li>Soma dentro do orçamento</li><li>Conflitos conhecidos bloqueados</li></ul>'
     + '<details class="upgrade-real-filters" data-animated-details><summary><span>Peças que deseja melhorar</span><strong id="upgrade-real-category-count">3 selecionadas</strong><span class="upgrade-real-chevron" aria-hidden="true"></span></summary>'
     + '<fieldset class="upgrade-real-categories"><legend class="sr-only">Selecione uma ou mais categorias</legend>'
@@ -67,6 +71,8 @@ export function abrirMelhorias(build,catalogo,aoAplicar) {
   titulo.before(contexto); contexto.append(titulo);
   contexto.insertAdjacentHTML("beforeend",'<p class="upgrade-real-build-name" title="' + h(build.titulo) + '">' + h(build.titulo) + '</p>');
   const campoBudget = dialogo.querySelector("#upgrade-real-budget");
+  const campoBusca = dialogo.querySelector("#upgrade-real-query");
+  const statusBusca = dialogo.querySelector("#upgrade-real-query-status");
   const resultados = dialogo.querySelector("#upgrade-real-results");
   const previa = dialogo.querySelector("#upgrade-real-differences");
   const feedback = dialogo.querySelector("#upgrade-real-feedback");
@@ -263,7 +269,7 @@ export function abrirMelhorias(build,catalogo,aoAplicar) {
         + '<summary class="upgrade-real-group-heading" aria-controls="upgrade-parts-' + categoria.id + '"><h3>' + categoria.nome + '</h3><span class="upgrade-real-group-value">'
         + (selecionada ? categoria.id === 'memoria_ram' ? memorias.size + (memorias.size === 1 ? ' modelo na prévia' : ' modelos na prévia') : quantidadeTroca(categoria.id)+' × '+h(nome(selecionada)) + '<span class="upgrade-real-group-price">' + h(precoSelecionado != null ? valorMonetario(precoSelecionado*quantidadeTroca(categoria.id)) : "Preço indisponível") + '</span>'
           : candidatas.length ? 'Escolha uma peça' : 'Sem opções disponíveis')
-        + '</span><span class="upgrade-real-group-meta"><span>' + candidatas.length + (candidatas.length === 1 ? ' opção' : ' opções') + '</span>' + iconeAnimado("chevron") + '</span></summary>'
+        + '</span><span class="upgrade-real-group-meta"><span data-upgrade-result-count>' + candidatas.length + (candidatas.length === 1 ? ' opção' : ' opções') + '</span>' + iconeAnimado("chevron") + '</span></summary>'
         + '<div class="upgrade-real-group-body" id="upgrade-parts-' + categoria.id + '"><p class="upgrade-real-current"><span>Na build</span> '
         + h(nomeAtual(original,categoria.id)) + '</p>' + contextoRam + contextoDisco
         + (candidatas.length ? '<div class="upgrade-real-candidates">' + candidatas.map(peca => {
@@ -271,6 +277,7 @@ export function abrirMelhorias(build,catalogo,aoAplicar) {
           const acao = selecionada ? "Selecionada" : "Selecionar", preco = valorMonetario(centavos(peca.preco));
           const detalhe = detalhes.get(peca.id);
           return '<button type="button" class="upgrade-real-candidate" data-upgrade-pick="' + h(peca.id)
+            + '" data-upgrade-find="' + h(normalizarBuscaCatalogo([nome(peca),peca.part_number].filter(Boolean).join(" ")))
             + '" data-upgrade-category="' + categoria.id + '" aria-pressed="' + selecionada
             + '" aria-label="' + h(nome(peca) + " · " + preco + " · " + (selecionada ? "Na prévia" : "Adicionar à prévia")) + '"><span class="upgrade-real-candidate-image">' + imagemPeca(peca) + '</span><span class="upgrade-real-candidate-copy"><strong>' + h(nome(peca))
             + '</strong><span class="upgrade-real-gain">' + h(detalhe.ganho) + '</span>'
@@ -283,6 +290,30 @@ export function abrirMelhorias(build,catalogo,aoAplicar) {
         + (conflitos.size ? '<details class="upgrade-real-conflicts"><summary>Por que algumas opções não aparecem?</summary><ul>'
           + [...conflitos].map(motivo => '<li>' + h(motivo) + '</li>').join("") + '</ul></details>' : '') + '</div></details>';
     }).join("");
+  }
+
+  function filtrarSugestoes({abrirGrupos = false} = {}) {
+    const termos = normalizarBuscaCatalogo(campoBusca.value).trim().split(/\s+/).filter(Boolean);
+    const buscando = termos.length > 0;
+    let total = 0;
+    const grupos = resultados.querySelectorAll("[data-upgrade-group]");
+    for (const grupo of grupos) {
+      const candidatas = grupo.querySelectorAll("[data-upgrade-find]");
+      let quantidade = 0;
+      for (const candidata of candidatas) {
+        candidata.hidden = !termos.every(termo => candidata.dataset.upgradeFind.includes(termo));
+        if (!candidata.hidden) quantidade++;
+      }
+      grupo.hidden = buscando && quantidade === 0;
+      if (buscando && abrirGrupos && quantidade > 0 && !grupo.open)
+        definirDetalheAberto(grupo,true,{animar:false});
+      grupo.querySelector("[data-upgrade-result-count]").textContent = quantidade + (quantidade === 1 ? " opção" : " opções");
+      total += quantidade;
+    }
+    statusBusca.hidden = !buscando || grupos.length === 0;
+    statusBusca.textContent = statusBusca.hidden ? "" : total === 0
+      ? "Nenhuma sugestão corresponde à busca."
+      : total + (total === 1 ? " sugestão encontrada." : " sugestões encontradas.");
   }
 
   function renderizarPrevia() {
@@ -372,6 +403,7 @@ export function abrirMelhorias(build,catalogo,aoAplicar) {
     const quantidadeDiscoFoco = foco?.dataset?.upgradeDiskQuantity;
     const grupoFoco = foco?.closest("[data-upgrade-group]")?.dataset.upgradeGroup;
     renderizarResultados();
+    filtrarSugestoes();
     renderizarPrevia();
     dialogo.querySelectorAll("button,input,select").forEach(controle => {
       if (controle === aplicar) return;
@@ -399,6 +431,12 @@ export function abrirMelhorias(build,catalogo,aoAplicar) {
     renderizar();
     campoBudget.setAttribute("aria-invalid",String(budget() == null));
     informar(budget() == null ? MOTIVO_BUDGET : "Budget atualizado para " + valorMonetario(budget()) + ". O total das trocas será validado junto.",budget() == null ? "error" : "info",{urgente:false,atraso:700});
+  });
+  campoBusca.addEventListener("input",() => {
+    if (aplicando) return;
+    filtrarSugestoes({abrirGrupos:true});
+    if (!statusBusca.hidden) anunciarStatus(statusBusca.textContent,{atraso:350});
+    programarViewport();
   });
   dialogo.addEventListener("change",evento => {
     // O orçamento já atualiza no input. Refazer o DOM no blur descartava o clique no dropdown seguinte.

@@ -68,6 +68,9 @@ details[open] > summary > .upgrade-real-chevron { transform: rotate(225deg); mar
 .upgrade-real-help .planning-help { margin: 0; padding: .25rem .25rem .75rem; }
 .upgrade-real-filters[data-animating], .upgrade-real-help[data-animating] { overflow: hidden; }
 .upgrade-real-results { display: grid; gap: .75rem; min-width: 0; }
+.upgrade-real-search-field { margin-bottom: .625rem; }
+.upgrade-real-search-field input { min-height: 2.75rem; }
+#upgrade-real-query-status { margin: 0 0 .75rem; }
 .upgrade-real-group { min-width: 0; border: 1px solid var(--glass-border); border-radius: 1rem; background: rgba(255,255,255,.01); }
 .upgrade-real-group[data-animating] { overflow: hidden; }
 .upgrade-real-group[data-selected="true"] { border-color: rgba(0,123,255,.3); }
