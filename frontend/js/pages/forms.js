@@ -33,6 +33,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   const conteudo = document.querySelector("#question-content");
   const painel = document.querySelector("#question-info");
   const telaCompacta = window.matchMedia("(max-width: 850px)");
+  const telaComSeletor = window.matchMedia("(max-width: 600px)");
+  const seletorEtapas = document.querySelector(".form-steps");
+  const botaoEtapas = document.querySelector("#form-steps-toggle");
+  const etapaVisivel = document.querySelector("#form-steps-current");
+  const botoesEtapas = [...seletorEtapas.querySelectorAll(".form-step")];
   const tocarSom = criarSonsFormulario();
   const reproduzirFundo = criarFundoFormulario(document.querySelector("[data-form-background]"));
   await acompanharCarregamento(carregarPerfil().catch(() => null));
@@ -72,10 +77,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function atualizarMenu() {
-    document.querySelector("#forms-header").dataset.activeStep=`Etapa ${indiceAtual+1} de ${perguntas.length} · ${perguntas[indiceAtual].etapa}`;
-    document.querySelectorAll(".form-step").forEach((item, indice) => {
+    const etapa = `Etapa ${indiceAtual + 1} de ${perguntas.length} · ${perguntas[indiceAtual].etapa}`;
+    etapaVisivel.textContent = etapa;
+    botaoEtapas.setAttribute("aria-label", "Etapas do formulário. " + etapa);
+    botoesEtapas.forEach((item, indice) => {
       item.classList.toggle("active", indice === indiceAtual);
       item.classList.toggle("completed", indice < indiceAtual);
+      if (indice === indiceAtual) item.setAttribute("aria-current", "step");
+      else item.removeAttribute("aria-current");
       item.disabled = perguntas.slice(0,indice).some((_,i) => !etapaRespondida(i));
       item.querySelector(".form-step-number").innerHTML =
         indice < indiceAtual
@@ -578,11 +587,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function navegarPara(indice) {
+    alternarSeletor(false);
     indiceAtual = indice;
     atualizarMenu();
     renderizarPergunta();
     document.querySelector("#questions").scrollTop = 0;
     painel.scrollTop = 0;
+    if (telaCompacta.matches && window.scrollY > 0) window.scrollTo({top:0,behavior:"instant"});
     const titulo = painel.querySelector("h1");
     titulo?.setAttribute("tabindex", "-1");
     titulo?.focus({preventScroll:true});
@@ -661,13 +672,37 @@ document.addEventListener("DOMContentLoaded", async () => {
     } finally { pararMensagens(); }
   }
 
-  document
-    .querySelectorAll(".form-step")
-    .forEach((botao) =>
-      botao.addEventListener("click", () =>
-        navegarPara(Number(botao.dataset.step)),
-      ),
-    );
+  function alternarSeletor(aberto) {
+    botaoEtapas.setAttribute("aria-expanded", String(aberto));
+  }
+
+  botaoEtapas.insertAdjacentHTML("beforeend",iconeAnimado("chevron"));
+  botaoEtapas.addEventListener("click", () => {
+    const aberto = botaoEtapas.getAttribute("aria-expanded") === "true";
+    alternarSeletor(!aberto);
+    if (!aberto) iniciarIcones(seletorEtapas);
+  });
+  seletorEtapas.addEventListener("keydown", evento => {
+    if (evento.key !== "Escape" || botaoEtapas.getAttribute("aria-expanded") !== "true") return;
+    evento.preventDefault();
+    alternarSeletor(false);
+    botaoEtapas.focus();
+  });
+  seletorEtapas.addEventListener("focusout", evento => {
+    if (!seletorEtapas.contains(evento.relatedTarget)) alternarSeletor(false);
+  });
+  document.addEventListener("click", evento => {
+    if (!seletorEtapas.contains(evento.target)) alternarSeletor(false);
+  });
+  telaComSeletor.addEventListener("change", () => alternarSeletor(false));
+  botoesEtapas.forEach(botao => botao.addEventListener("click", () => {
+    const indice = Number(botao.dataset.step);
+    if (indice !== indiceAtual) navegarPara(indice);
+    else if (telaComSeletor.matches) {
+      alternarSeletor(false);
+      botaoEtapas.focus();
+    }
+  }));
   document.addEventListener("boostio:experience-changed", () => ajustarGuiasConhecimento(conteudo));
   atualizarMenu();
   renderizarPergunta();

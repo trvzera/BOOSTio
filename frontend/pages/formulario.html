@@ -44,19 +44,24 @@
         <span data-back-label>Voltar ao início</span>
       </a>
 
-      <nav id="forms-header" aria-label="Navegação entre etapas do formulário">
-        <button type="button" class="form-step active" data-step="0" aria-label="01 Objetivo: ir para a etapa 1"><span class="form-step-number font-1-xs">01</span> <span class="font-1-xs">Objetivo</span></button>
-        <div class="form-bar" data-bar="0"></div>
-        <button type="button" class="form-step" data-step="1" aria-label="02 Orçamento: ir para a etapa 2"><span class="form-step-number font-1-xs">02</span> <span class="font-1-xs">Orçamento</span></button>
-        <div class="form-bar" data-bar="1"></div>
-        <button type="button" class="form-step" data-step="2" aria-label="03 Suas peças: ir para a etapa 3"><span class="form-step-number font-1-xs">03</span> <span class="font-1-xs">Suas peças</span></button>
-        <div class="form-bar" data-bar="2"></div>
-        <button type="button" class="form-step" data-step="3" aria-label="04 Periféricos: ir para a etapa 4"><span class="form-step-number font-1-xs">04</span> <span class="font-1-xs">Periféricos</span></button>
-        <div class="form-bar" data-bar="3"></div>
-        <button type="button" class="form-step" data-step="4" aria-label="05 Conexão: ir para a etapa 5"><span class="form-step-number font-1-xs">05</span> <span class="font-1-xs">Conexão</span></button>
-        <div class="form-bar" data-bar="4"></div>
-        <button type="button" class="form-step" data-step="5" aria-label="06 Aparência: ir para a etapa 6"><span class="form-step-number font-1-xs">06</span> <span class="font-1-xs">Aparência</span></button>
-      </nav>
+      <div class="form-steps">
+        <button type="button" id="form-steps-toggle" class="btn-ghost" aria-label="Etapas do formulário. Etapa 1 de 6 · Objetivo" aria-expanded="false" aria-controls="forms-header">
+          <span id="form-steps-current">Etapa 1 de 6 · Objetivo</span>
+        </button>
+        <nav id="forms-header" aria-label="Navegação entre etapas do formulário">
+          <button type="button" class="form-step active" data-step="0" aria-current="step" aria-label="01 Objetivo: ir para a etapa 1"><span class="form-step-number font-1-xs">01</span> <span class="font-1-xs">Objetivo</span></button>
+          <div class="form-bar" data-bar="0"></div>
+          <button type="button" class="form-step" data-step="1" aria-label="02 Orçamento: ir para a etapa 2"><span class="form-step-number font-1-xs">02</span> <span class="font-1-xs">Orçamento</span></button>
+          <div class="form-bar" data-bar="1"></div>
+          <button type="button" class="form-step" data-step="2" aria-label="03 Suas peças: ir para a etapa 3"><span class="form-step-number font-1-xs">03</span> <span class="font-1-xs">Suas peças</span></button>
+          <div class="form-bar" data-bar="2"></div>
+          <button type="button" class="form-step" data-step="3" aria-label="04 Periféricos: ir para a etapa 4"><span class="form-step-number font-1-xs">04</span> <span class="font-1-xs">Periféricos</span></button>
+          <div class="form-bar" data-bar="3"></div>
+          <button type="button" class="form-step" data-step="4" aria-label="05 Conexão: ir para a etapa 5"><span class="form-step-number font-1-xs">05</span> <span class="font-1-xs">Conexão</span></button>
+          <div class="form-bar" data-bar="4"></div>
+          <button type="button" class="form-step" data-step="5" aria-label="06 Aparência: ir para a etapa 6"><span class="form-step-number font-1-xs">06</span> <span class="font-1-xs">Aparência</span></button>
+        </nav>
+      </div>
 
       <div id="questions">
 
