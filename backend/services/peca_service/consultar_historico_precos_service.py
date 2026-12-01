@@ -1,7 +1,7 @@
 from datetime import datetime, time, timedelta, timezone
 
 from models import HistoricoOferta, Oferta, VinculoMercadoLivre
-from repositories.ofertas_kabum_repository import buscar_ativa
+from services.preco_service.ofertas_kabum_service import buscar_ativa
 from utils.identidade_peca import assinatura_peca
 from models.modelos_pecas import MODELOS_PECAS
 

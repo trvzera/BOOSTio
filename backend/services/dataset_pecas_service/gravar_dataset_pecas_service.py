@@ -25,7 +25,7 @@ class GravarDatasetPecasService:
         try:
             db.session.rollback()
             if not ControleColeta.bloquear():raise ValueError('Prepare o catálogo antes de importar')
-            versao=db.session.get(ControleColeta,1,populate_existing=True).versao
+            versao=ControleColeta.versao_atual()
             if self.indice is None or not simular and self.versao!=versao-1:self._carregar()
             for r in registros:resultados.append(self._processar(r,simular))
             if simular:

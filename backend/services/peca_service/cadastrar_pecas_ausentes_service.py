@@ -1,5 +1,5 @@
 from models import db
-from repositories.ofertas_kabum_repository import gravar_cotacao_inicial
+from services.preco_service.ofertas_kabum_service import gravar_cotacao_inicial
 from utils.codigos_peca import separar_codigos
 
 

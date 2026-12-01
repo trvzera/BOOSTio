@@ -54,14 +54,13 @@ def test_consulta_de_imagem_nao_altera_os_campos_da_consulta_de_precos():
 
 def test_peca_so_com_shopee_usa_a_oferta_ativa():
     peca = Mock(kabum_external=None, id=7, __tablename__="processador")
-    consulta = Mock()
-    consulta.filter_by.return_value.order_by.return_value.first.return_value = Mock(vendedor_id="10", produto_id_loja="10:20")
     with patch("services.peca_service.atualizar_imagem_peca_service.VinculoMercadoLivre.buscar", return_value=None), \
          patch("services.peca_service.atualizar_imagem_peca_service.Oferta") as oferta, \
          patch.object(BuscarImagemShopeeService, "executar", return_value=(PNG, "png")) as shopee:
-        oferta.query = consulta
+        oferta.buscar_mais_barata_ativa.return_value = Mock(vendedor_id="10", produto_id_loja="10:20")
         assert AtualizarImagemPecaService._baixar(peca) == (PNG, "png")
     shopee.assert_called_once_with("10", "20")
+    oferta.buscar_mais_barata_ativa.assert_called_once_with(peca, "shopee")
 
 
 def _http(status):

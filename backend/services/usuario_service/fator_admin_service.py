@@ -34,7 +34,7 @@ def intervalo_valido(segredo, codigo):
 
 
 def consumir_codigo(usuario, codigo):
-    fator = db.session.get(FatorAdmin, usuario.id)
+    fator = FatorAdmin.buscar_por_usuario(usuario.id)
     if fator is None:
         raise ValueError("Peça à equipe responsável que configure o autenticador da conta.")
     try:
@@ -45,10 +45,17 @@ def consumir_codigo(usuario, codigo):
     if intervalo is None:
         return False
     token = secrets.token_hex(32)
-    atualizados = FatorAdmin.query.filter(
-        FatorAdmin.usuario_id == usuario.id,
-        FatorAdmin.ultimo_intervalo < intervalo,
-        FatorAdmin.segredo_cifrado == fator.segredo_cifrado,
-    ).update({FatorAdmin.ultimo_intervalo: intervalo, FatorAdmin.sessao_hash: FatorAdmin.hash_sessao(token)}, synchronize_session=False)
+    atualizados = FatorAdmin.registrar_uso(usuario.id, intervalo, fator.segredo_cifrado, token)
     db.session.commit()
     return token if atualizados else None
+
+
+def cadastrar_autenticador(usuario, segredo_cifrado, intervalo):
+    FatorAdmin.cadastrar(usuario.id, segredo_cifrado, intervalo)
+    usuario.encerrar_sessoes()
+    db.session.commit()
+
+
+def encerrar_sessao(usuario_id, token):
+    FatorAdmin.encerrar_sessao(usuario_id, token)
+    db.session.commit()

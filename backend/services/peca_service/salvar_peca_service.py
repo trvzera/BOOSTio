@@ -1,7 +1,7 @@
 from models import db
 from models.modelos_pecas import MODELOS_PECAS
 from services.preco_service.validar_link_service import ValidarLinkService
-from repositories.ofertas_kabum_repository import definir_link
+from services.preco_service.ofertas_kabum_service import definir_link
 
 _SEM_LINK = object()
 

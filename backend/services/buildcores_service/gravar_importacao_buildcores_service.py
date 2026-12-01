@@ -75,7 +75,7 @@ class GravarImportacaoBuildcoresService:
         try:
             db.session.rollback()
             if not ControleColeta.bloquear():raise ValueError('Prepare o controle do catálogo')
-            versao=db.session.get(ControleColeta,1,populate_existing=True).versao
+            versao=ControleColeta.versao_atual()
             if self.indice is None or not simular and self.versao!=versao-1:self._carregar()
             resultados=[self._processar(r,simular) for r in registros]
             if simular:db.session.rollback()
@@ -173,7 +173,7 @@ class GravarImportacaoBuildcoresService:
             evidencia['origens']={**evidencia.get('origens',{}),origem['id_externo']:origem}
             novas_fontes={**p['fontes'],**{k:r['fontes'][k] for k in alteracoes},'_buildcores_importacao':evidencia}
             if not simular:
-                atual=db.session.get(m,p['id'])
+                atual=m.buscar_por_id(p['id'])
                 for k,v in alteracoes.items():setattr(atual,k,v)
                 atual.fontes_especificacoes=novas_fontes
                 atual.ficha_montagem_validada=not pendencias_para_montagem(atual)

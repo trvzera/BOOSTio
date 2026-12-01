@@ -1,7 +1,7 @@
 from flask import current_app
 from itsdangerous import BadData, URLSafeTimedSerializer
 
-from models import Codigo, db
+from models import Codigo
 
 
 class LinkVerificacaoEmailService:
@@ -24,7 +24,7 @@ class LinkVerificacaoEmailService:
         except (BadData, TypeError, ValueError):
             raise ValueError(self._INVALIDO) from None
 
-        codigo = db.session.get(Codigo, codigo_id)
+        codigo = Codigo.buscar_por_id(codigo_id)
         if (not codigo or codigo.usado or codigo.esta_expirado()
                 or codigo.criado_em.isoformat() != criado_em):
             raise ValueError(self._INVALIDO)

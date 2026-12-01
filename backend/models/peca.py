@@ -146,6 +146,20 @@ class Peca(ModeloBase):
     return db.session.get(cls, peca_id)
 
   @classmethod
+  def buscar_para_alterar(cls, peca_id):
+    return cls.query.filter_by(id=peca_id).populate_existing().with_for_update().one()
+
+  @classmethod
+  def lote_para_alterar(cls, depois_id, limite):
+    return cls.query.filter(cls.id > depois_id).order_by(cls.id).limit(limite).with_for_update().all()
+
+  @classmethod
+  def atualizar_campos(cls, peca_id, dados):
+    tabela = cls.__table__
+    db.session.execute(db.update(tabela).where(tabela.c.id == peca_id).values(
+      **dados, atualizado_em=tabela.c.atualizado_em))
+
+  @classmethod
   def buscar_por_nome(cls, nome):
     normalizado = " ".join(nome.split()).casefold()
     exatas = [peca for peca in cls.query.all()

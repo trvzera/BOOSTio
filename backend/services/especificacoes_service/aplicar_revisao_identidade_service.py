@@ -1,6 +1,6 @@
 from models import db, Oferta, RevisaoIdentidadePeca
 from utils.medidas_fisicas import produto_kabum
-from repositories.identificadores_peca_repository import _vinculos
+from repositories.identificadores_peca_repository import listar_vinculos
 from services.catalogo_service.normalizar_produto import variante
 from utils.identidade_peca import assinatura_peca, assinatura_tecnica
 
@@ -15,7 +15,7 @@ class AplicarRevisaoIdentidadeService:
             if (not codigo or codigo != produto_kabum(peca.kabum_external)
                     or not Oferta.corresponde_origem(peca, 'kabum', codigo, bloquear=True)):
                 raise ValueError('Oferta original mudou ou não foi comprovada')
-            if _vinculos(peca) or Oferta.listar_da_peca(peca, 'mercado_livre'):
+            if listar_vinculos(peca) or Oferta.listar_da_peca(peca, 'mercado_livre'):
                 raise ValueError('Peça já possui identidade ou oferta externa; exige revisão do vínculo')
             campos = proposta['dados']
             permitidos = {'fabricante','modelo','fabricante_chip','modelo_referencia','codigo_modelo_fabricante','tipo_memoria'}

@@ -5,7 +5,7 @@ import pytest
 from flask import Flask
 
 from models import db, Oferta, HistoricoOferta, PlacaVideo
-from repositories.ofertas_kabum_repository import definir_link, gravar_cotacao_inicial
+from services.preco_service.ofertas_kabum_service import definir_link, gravar_cotacao_inicial
 
 URL = 'https://www.kabum.com.br/produto/123/placa'
 DATA = datetime(2026, 11, 1, 10)
