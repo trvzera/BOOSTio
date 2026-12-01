@@ -10,6 +10,7 @@
 }
 .catalog-toolbar label { color: var(--cor-4); display: grid; gap: 10px; min-width: 0; }
 .catalog-toolbar .input-text { color: var(--cor-6); font-family: "Poppins", sans-serif; font-size: 0.85rem; }
+.catalog-toolbar .catalog-reset { grid-column: 1 / -1; justify-self: end; min-height: 44px; }
 .catalog-toolbar .catalog-check { display: flex; grid-column: 1 / -1; align-items: center; gap: 10px; }
 .catalog-check input { width: 16px; height: 16px; accent-color: var(--cor-p1); }
 #catalog-count { margin-bottom: var(--espacamento-20); }

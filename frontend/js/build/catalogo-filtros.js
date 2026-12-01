@@ -19,8 +19,12 @@ function grupo(motivo) {
 }
 
 export function filtrarPecasCatalogo(build,produtos,catalogo,{busca="",marca=""}={}) {
-  const consulta=normalizarBuscaCatalogo(busca);
-  const consideradas=produtos.filter(p=>normalizarBuscaCatalogo(nomePeca(p)).includes(consulta)&&(!marca||p.fabricante===marca));
+  const termos=normalizarBuscaCatalogo(busca).trim().split(/\s+/).filter(Boolean);
+  const consideradas=produtos.filter(peca=>{
+    if (marca && peca.fabricante !== marca) return false;
+    const texto=normalizarBuscaCatalogo([nomePeca(peca),peca.part_number].filter(Boolean).join(" "));
+    return termos.every(termo=>texto.includes(termo));
+  });
   const incluidas=[],excluidas=[];
   for (const peca of consideradas) {
     try { selecionarPecaCompativel(build,peca,catalogo); incluidas.push(peca); }
