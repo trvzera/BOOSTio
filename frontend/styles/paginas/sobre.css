@@ -48,6 +48,10 @@
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-card);
 }
+.company-award-portrait {
+  aspect-ratio: 1;
+  object-position: center 46%;
+}
 div.company-award-media {
   border-style: dashed;
   background: linear-gradient(150deg, rgba(0,123,255,.06), transparent 70%);
