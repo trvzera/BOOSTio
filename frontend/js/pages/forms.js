@@ -11,7 +11,7 @@ import { iniciarImagens } from "../build/imagens-produtos.js";
 import { planejamentoLocal } from "../build/planejamento.js";
 import { orcamentoValido, dividirOrcamento, avaliarOrcamentoGeracao, faixasOrcamentoFormulario, FAIXA_ORCAMENTO_PADRAO } from "../build/orcamento-formulario.js";
 import { feedbackGeracao } from "../build/generation-feedback.js";
-import { confirmarPrioridadeMontagem, prioridadeMontagemValida } from "../build/generation-priority.js";
+import { camposPreferenciasHtml, preferenciaProcessadorValida, prioridadeMontagemValida } from "../build/generation-priority.js";
 import { carregarPerfil } from "../conta/perfil.js";
 import { acompanharCarregamento } from "../components/page-loading.js";
 import { criarBuild, verificarEspacoBuild, catalogoBuilds } from "../api/build/builds.js";
@@ -42,7 +42,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const reproduzirFundo = criarFundoFormulario(document.querySelector("[data-form-background]"));
   await acompanharCarregamento(carregarPerfil().catch(() => null));
   const planejamento = planejamentoLocal();
-  const respostas = {rede:normalizarRede(),aparencia:normalizarAparencia(),orcamento:FAIXA_ORCAMENTO_PADRAO};
+  const respostas = {preferenciaProcessador:"sem-preferencia",rede:normalizarRede(),aparencia:normalizarAparencia(),orcamento:FAIXA_ORCAMENTO_PADRAO};
   let cabosDisponiveis = [];
   let catalogoProprio;
   const carregarPecasProprias=()=>catalogoProprio??=catalogoBuilds().then(r=>r.pecas).catch(e=>{catalogoProprio=null;throw e;});
@@ -239,14 +239,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     void conteudo.offsetWidth;
     conteudo.classList.add("question-enter");
     conteudo.classList.toggle("pieces-question-content", pergunta.chave === "pecas");
-    const rotuloAvancar = indiceAtual === perguntas.length - 1 ? "Revisar e gerar" : "Avançar";
+    const rotuloAvancar = indiceAtual === perguntas.length - 1 ? "Gerar build" : "Avançar";
     const campos = pergunta.chave === "aparencia" ? '<div id="form-appearance" aria-busy="true"><p class="font-2-xs">Carregando referências do catálogo…</p></div>' : pergunta.chave === "rede" ? '<div id="form-network"></div>' : `<fieldset class="question-options ${pergunta.multipla ? "pieces-grid" : ""}"><legend class="sr-only">${pergunta.titulo}</legend>${opcoesHtml(pergunta)}</fieldset>`;
     conteudo.innerHTML = `
       <div class="options-heading">
-        <p class="font-1-m-b">${pergunta.chave === "aparencia" ? "Preferências opcionais" : pergunta.chave === "rede" ? "Planeje sua conexão" : pergunta.multipla ? "Selecione as opções aplicáveis" : "Escolha uma opção"}</p>
+        <p class="font-1-m-b">${pergunta.chave === "aparencia" ? "Personalize sua montagem" : pergunta.chave === "rede" ? "Planeje sua conexão" : pergunta.multipla ? "Selecione as opções aplicáveis" : "Escolha uma opção"}</p>
         <span class="font-2-xs">${indiceAtual + 1} de ${perguntas.length}</span>
       </div>
-      ${pergunta.chave === "aparencia" ? '<p class="question-scroll-cue font-2-xs" id="appearance-scroll-help"><span aria-hidden="true">↓</span> Role nesta área para ver todas as opções de cor, tamanho e estilo.</p>' : ""}
+      ${pergunta.chave === "aparencia" ? '<p class="question-scroll-cue font-2-xs" id="appearance-scroll-help"><span aria-hidden="true">↓</span> Role para ver a marca, a prioridade e as opções de visual.</p>' : ""}
       <div class="question-options-scroll" role="region" aria-label="Respostas da etapa ${indiceAtual + 1}"${pergunta.chave === "aparencia" ? ' aria-describedby="appearance-scroll-help"' : ""} tabindex="0">
       ${pergunta.chave === "pecas" ? `<details class="owned-build-tip" data-animated-details>
         <summary class="font-1-s">Já tenho todas as peças ${iconeAnimado("chevron")}</summary>
@@ -255,6 +255,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           ${linkMontagemManual}
         </div>
       </details>` : ""}
+      ${pergunta.chave === "aparencia" ? `<div class="generation-priority-form" data-generation-preferences>${camposPreferenciasHtml(respostas.prioridadeMontagem, respostas.preferenciaProcessador)}</div>` : ""}
       ${pergunta.chave === "orcamento" ? `<div class="budget-fields">${campos}${rangeHtml()}</div>` : campos}
       ${pergunta.chave === "perifericos" ? '<div id="perifericos-fields"></div>' : ""}
       ${ajudaEtapaHtml(pergunta)}
@@ -264,7 +265,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         <button type="button" class="btn-primary-form" id="next-question" aria-label="${rotuloAvancar}" ${podeAvancar() ? "" : "disabled"}><span>${rotuloAvancar}</span>${iconeAnimado("arrow")}</button>
       </div>`;
     if (pergunta.chave === "rede") void renderizarRedeFormulario();
-    if(pergunta.chave === "aparencia") void renderizarAparencia();
+    if (pergunta.chave === "aparencia") {
+      const preferencias = conteudo.querySelector("[data-generation-preferences]");
+      preferencias.addEventListener("change", () => {
+        respostas.preferenciaProcessador = preferencias.querySelector('[name="preferencia_processador"]:checked').value;
+        respostas.prioridadeMontagem = preferencias.querySelector('[name="prioridade_montagem"]:checked')?.value;
+        conteudo.querySelector("#next-question").disabled = !podeAvancar();
+      });
+      void renderizarAparencia();
+    }
     if(pergunta.chave === "objetivo") atualizarPrioridadeUso();
     conteudo
       .querySelector("#previous-question")
@@ -460,7 +469,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function etapaRespondida(indice) {
-    if (perguntas[indice].chave === "aparencia") return true;
+    if (perguntas[indice].chave === "aparencia") return prioridadeMontagemValida(respostas.prioridadeMontagem) && preferenciaProcessadorValida(respostas.preferenciaProcessador);
     if (perguntas[indice].chave === "rede") return !validarCaboFormulario(respostas.rede,cabosDisponiveis);
     if (perguntas[indice].chave === "orcamento") return avaliarOrcamentoGeracao(valorOrcamento(),respostas.incluirPerifericos ? respostas.percentualPerifericos : 0,respostas.objetivo).valido;
     if (perguntas[indice].chave === "perifericos") {
@@ -557,33 +566,18 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   let gerando = false;
-  let confirmando = false;
   let mensagensGeracao;
   const pararMensagens = () => clearInterval(mensagensGeracao);
   window.addEventListener("pagehide",pararMensagens);
   function avancar() {
-    if (gerando || confirmando || !podeAvancar()) return;
-    tocarSom("avancar");
-    reproduzirFundo();
+    if (gerando || !podeAvancar()) return;
     if (indiceAtual === perguntas.length - 1) {
-      confirmarGeracao();
+      void mostrarGerando();
       return;
     }
+    tocarSom("avancar");
+    reproduzirFundo();
     navegarPara(indiceAtual + 1);
-  }
-
-  async function confirmarGeracao() {
-    if (gerando || confirmando) return;
-    confirmando = true;
-    try {
-      const preferencias = await confirmarPrioridadeMontagem(respostas.prioridadeMontagem, respostas.preferenciaProcessador);
-      if (!preferencias) return;
-      respostas.prioridadeMontagem = preferencias.prioridade_montagem;
-      respostas.preferenciaProcessador = preferencias.preferencia_processador;
-      mostrarGerando();
-    } finally {
-      confirmando = false;
-    }
   }
 
   function navegarPara(indice) {
@@ -601,7 +595,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   async function mostrarGerando() {
     if (gerando) return;
-    if (!prioridadeMontagemValida(respostas.prioridadeMontagem)) return confirmarGeracao();
+    if (!prioridadeMontagemValida(respostas.prioridadeMontagem)) return navegarPara(perguntas.length - 1);
     gerando = true;
     document.querySelector("#questions").dataset.formState = "loading";
     conteudo.querySelectorAll("#form-navigation button, #tentar-gerar-build").forEach(botao => botao.disabled = true);
@@ -650,7 +644,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       conteudo.querySelectorAll("[data-generation-step]").forEach(botao => botao.addEventListener("click",() => {
         const indice = perguntas.findIndex(pergunta => pergunta.chave === botao.dataset.generationStep);
         if (indice >= 0) navegarPara(indice);
-        else if (botao.dataset.generationStep === "preferencias") confirmarGeracao();
+        else if (botao.dataset.generationStep === "preferencias") navegarPara(perguntas.length - 1);
       }));
       conteudo.querySelector("#generation-budget-form")?.addEventListener("submit",evento => {
         evento.preventDefault();

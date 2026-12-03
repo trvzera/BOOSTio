@@ -89,11 +89,11 @@ export const perguntas = [
   },
   {
     chave: "aparencia",
-    etapa: "Aparência",
+    etapa: "Preferências",
     tag: "Etapa 06",
-    titulo: "Como você quer o visual do computador?",
+    titulo: "Como você prefere montar seu PC?",
     descricao:
-      "Escolha tamanho, estilo e cor, ou deixe sem preferência. Vamos tentar seguir suas preferências. Se não houver uma opção adequada, adaptaremos o visual sem ultrapassar o orçamento nem prejudicar a compatibilidade.",
+      "Escolha entre desempenho e custo-benefício. Você também pode indicar a marca do processador e o visual do PC. Podemos adaptar a aparência para respeitar seu orçamento e o encaixe das peças.",
     opcoes: [],
   },
 ];
