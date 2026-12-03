@@ -114,17 +114,17 @@ export function selectHtml(
     "</select></label>"
   );
 }
-function detalhePeca(chave, titulo, ctx) {
+function detalhePeca(chave, titulo, ctx, opcional = false) {
   return (
     '<label class="test-form-field" for="' +
     ctx.id("model-" + chave) +
     '">Modelo de ' +
-    h(titulo.toLowerCase()) +
+    h(titulo.toLowerCase()) + (opcional ? ' (opcional)' : '') +
     '<input id="' +
     ctx.id("model-" + chave) +
     '" data-model="' +
     h(chave) +
-    '" type="text" maxlength="120" required autocomplete="off" value="' +
+    '" type="text" maxlength="120"' + (opcional ? '' : ' required') + ' autocomplete="off" value="' +
     h(ctx.respostas.pecasDetalhes[chave] || "") +
     '"></label>'
   );
@@ -302,7 +302,7 @@ export function perifericosHtml(ctx) {
         }) +
         perifericosPreview
           .filter(([v]) => r.perifericosProprios.includes(v))
-          .map(([v, t]) => detalhePeca(v, t, ctx))
+          .map(([v, t]) => detalhePeca(v, t, ctx, true))
           .join("") +
         "</div>"
       : "") +

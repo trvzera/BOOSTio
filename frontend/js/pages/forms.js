@@ -156,7 +156,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     const detalhe = respostas.pecasDetalhes?.[valor] || "";
     const placeholder = exemplosPecas[valor] || "Informe a marca e o modelo";
 
-    return `<div class="piece-detail${visivel ? " is-visible" : ""}"><label class="font-1-xs" for="detalhe-${valor}">Informe o modelo: ${titulo.toLowerCase()}</label><input class="piece-model-input font-2-xs" type="text" id="detalhe-${valor}" data-piece-detail="${valor}" value="${escaparHtml(detalhe)}" placeholder="${placeholder}" maxlength="120" autocomplete="off" list="modelos-${valor}" required aria-describedby="ajuda-${valor}"><datalist id="modelos-${valor}"></datalist><span class="piece-detail-help font-2-xs" id="ajuda-${valor}" role="status" aria-live="polite">Informe marca e modelo para verificarmos se as peças funcionam juntas.</span></div>`;
+    const opcional = listaPerifericos.some(([tipo]) => tipo === valor);
+    const rotulo = opcional ? "Modelo (opcional)" : "Informe o modelo";
+    const ajuda = opcional ? "Se deixar em branco, vamos reaproveitar este item sem verificar o modelo." : "Informe marca e modelo para verificarmos se as peças funcionam juntas.";
+    return `<div class="piece-detail${visivel ? " is-visible" : ""}"><label class="font-1-xs" for="detalhe-${valor}">${rotulo}: ${titulo.toLowerCase()}</label><input class="piece-model-input font-2-xs" type="text" id="detalhe-${valor}" data-piece-detail="${valor}" value="${escaparHtml(detalhe)}" placeholder="${placeholder}" maxlength="120" autocomplete="off" list="modelos-${valor}" ${opcional ? "" : "required"} aria-describedby="ajuda-${valor}"><datalist id="modelos-${valor}"></datalist><span class="piece-detail-help font-2-xs" id="ajuda-${valor}" role="status" aria-live="polite">${ajuda}</span></div>`;
   }
 
   function rangeHtml() {
@@ -360,17 +363,17 @@ document.addEventListener("DOMContentLoaded", async () => {
           const r=reconhecerPecaPropria(catalogo,tipo,valor);
           const texto=r.estado==="encontrada"?"Modelo encontrado no catálogo. Usaremos a ficha cadastrada para verificar a compatibilidade."
             :r.estado==="ambigua"?"Há mais de uma variante com esse nome. As especificações precisam ser confirmadas."
-            :r.estado==="vazio"?"Digite ou escolha um modelo cadastrado."
+            :r.estado==="vazio"?(input.required ? "Digite ou escolha um modelo cadastrado." : "Você pode continuar sem informar o modelo.")
             :["processador","placa_video","fonte"].includes(categoriaPecaPropria(tipo))?"Modelo não encontrado. Para processador, placa de vídeo e fonte precisamos do modelo exato do catálogo para calcular o consumo; escolha um da lista."
             :"Modelo não encontrado. Você pode continuar, mas as especificações e a compatibilidade ficarão a confirmar.";
           if(ajuda.textContent!==texto)ajuda.textContent=texto;
-        }catch(erro){if(input.isConnected)ajuda.textContent=["offline","conexao","timeout"].includes(erro.codigo)?erro.message:"Não conseguimos consultar a lista de peças. Informe o modelo; vamos avisar sobre as informações que ainda precisam ser confirmadas.";}
+        }catch(erro){if(!input.required && !valor.trim())return;if(input.isConnected)ajuda.textContent=["offline","conexao","timeout"].includes(erro.codigo)?erro.message:"Não conseguimos consultar a lista de peças. Informe o modelo; vamos avisar sobre as informações que ainda precisam ser confirmadas.";}
       };
       input.addEventListener("focus",ajudar,{once:true});
       input.addEventListener("input", () => {
         respostas.pecasDetalhes ??= {};
         respostas.pecasDetalhes[input.dataset.pieceDetail] = input.value;
-        input.classList.toggle("invalid", input.value.trim().length === 0);
+        input.classList.toggle("invalid", input.required && !input.value.trim());
         conteudo.querySelector("#next-question").disabled = !podeAvancar();
         void ajudar();
       });
@@ -474,7 +477,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (perguntas[indice].chave === "orcamento") return avaliarOrcamentoGeracao(valorOrcamento(),respostas.incluirPerifericos ? respostas.percentualPerifericos : 0,respostas.objetivo).valido;
     if (perguntas[indice].chave === "perifericos") {
       if (!respostas.perifericos) return false;
-      if (respostas.perifericos === "alguns-perifericos" && (!(respostas.perifericosProprios?.length) || !respostas.perifericosProprios.every(tipo => respostas.pecasDetalhes?.[tipo]?.trim()))) return false;
+      if (respostas.perifericos === "alguns-perifericos" && !respostas.perifericosProprios?.length) return false;
       return avaliarOrcamentoGeracao(valorOrcamento(),respostas.incluirPerifericos ? respostas.percentualPerifericos : 0,respostas.objetivo).valido;
     }
     const resposta = respostas[perguntas[indice].chave];

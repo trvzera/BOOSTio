@@ -141,3 +141,17 @@ test("modelos de jogos e renderização incluem GPU e recusam cópia com referê
     assert.throws(()=>copiarModelo(semGpu),/modelo está em revisão/);
   }
 });
+
+test("mantém os periféricos próprios sem modelo e descarta escolhas desmarcadas", () => {
+  const respostas = {
+    pecas: ["placa-mae", "nenhuma"],
+    perifericos: "alguns-perifericos",
+    perifericosProprios: ["monitor", "headset", "webcam"],
+    pecasDetalhes: {monitor: "  ", headset: "Meu fone", teclado: "Desmarcado"},
+  };
+  assert.deepEqual(pecasPropriasFormulario(respostas), {
+    monitor: "Modelo não informado", fone: "Meu fone", webcam: "Modelo não informado",
+  });
+  respostas.perifericos = "todos-perifericos";
+  assert.deepEqual(pecasPropriasFormulario(respostas), {});
+});

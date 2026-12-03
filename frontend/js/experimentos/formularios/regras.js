@@ -113,11 +113,9 @@ export function validarEtapaPreview(tipo, pergunta, respostas, catalogo) {
     if (
       tipo === "pc" &&
       respostas.perifericos === "alguns-perifericos" &&
-      respostas.perifericosProprios.some(
-        (p) => !respostas.pecasDetalhes?.[p]?.trim(),
-      )
+      !respostas.perifericosProprios.length
     )
-      return "Informe o modelo dos periféricos que já possui.";
+      return "Selecione ao menos um periférico que você já possui.";
   }
   if (
     pergunta.tipo === "rede" &&
