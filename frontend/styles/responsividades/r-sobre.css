@@ -20,8 +20,7 @@
   .company-brand img { width: min(180px, 100%); }
   .company-story { padding-block: var(--espacamento-40); }
   .company-resources { padding-bottom: var(--espacamento-40); }
-  .company-award { margin-bottom: var(--espacamento-40); }
-  .company-award-gallery { grid-template-columns: minmax(0, 1fr); gap: var(--espacamento-16); }
+  .company-award { grid-template-columns: minmax(0, 1fr); margin-bottom: var(--espacamento-40); }
   .company-grid { grid-template-columns: minmax(0, 1fr); gap: var(--espacamento-16); }
   .company-card:last-child { grid-column: auto; }
   .company-card, .company-transparency, .company-cta { padding: var(--espacamento-24); }
