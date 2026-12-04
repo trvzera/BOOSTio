@@ -17,7 +17,7 @@ do servidor oficial.
 - Título e texto de anúncios: usados na prévia temporária e na publicação
   confirmada no canal configurado. Não há arquivamento próprio do conteúdo.
 - Entrada e saída: quando configurado, um canal privado da equipe recebe
-  username, apelido no servidor e ID, com indicação de entrada ou saída.
+  menção ao perfil sem notificação, avatar, nome de usuário, apelido no servidor e ID, com indicação de entrada ou saída.
   Esses registros ficam em mensagens do Discord, sem cópia em banco local.
 - Contador: o total de membros, incluindo bots, é exibido no nome de um canal
   de voz. Não é mantido histórico desse total nem criada uma lista própria de membros.
