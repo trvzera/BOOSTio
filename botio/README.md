@@ -98,7 +98,7 @@ reiniciando-o. Confira também que nenhuma categoria privada de equipe foi liber
 - `/testar-boas-vindas`: equipe testa a DM somente na própria conta, sem
   alterar o histórico de saudações automáticas.
 - `DISCORD_MOVEMENT_CHANNEL_ID`: canal privado para registros de entrada e
-  saída com username, apelido no servidor e ID. 📥 indica entrada e 📤 indica saída.
+  saída com menção ao perfil sem notificação, avatar, nome de usuário, apelido no servidor e ID. 📥 indica entrada e 📤 indica saída.
   Não atribua essa função também à Loritta
   se não quiser registros duplicados. O canal precisa estar oculto para
   `@everyone` e `Membro`; o bot precisa de Ver canal, Enviar mensagens e Inserir links.
