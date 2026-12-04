@@ -27,9 +27,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     const produtos = catalogo.filter((p) => (categoria.tipos || [categoria.id]).includes(p.categoria));
     main.innerHTML = '<header class="builder-heading"><div><a class="builder-back font-1-xs" data-page-back data-back-destination href="./configuracao-build.html?' + new URLSearchParams({[conta ? "build_id" : "id"]:build.id}) + '" aria-label="Voltar à build">' + iconeAnimado("arrow","back") + '<span data-back-label>Voltar à build</span></a><h1 class="font-1-xl">' + categoria.nome +
       '</h1><p class="font-2-s">' + h(ajudaCategorias[categoria.id]||"Compare os modelos e selecione a peça para seu computador.") + '</p></div><span class="builder-demo font-1-xs">' + (conta ? "Catálogo da conta" : "Catálogo demonstrativo") + '</span></header>' +
-      '<div class="catalog-toolbar glass-card"><label class="catalog-search font-1-xs">Buscar modelo<input class="input-text" id="component-search" type="search" placeholder="Marca ou modelo"></label>' +
-      '<label class="font-1-xs">Marca<select id="brand-filter" class="input-text"><option value="">Todas</option>' + [...new Set(produtos.map((p) => p.fabricante))].sort().map((marca) => '<option>' + h(marca) + '</option>').join("") + '</select></label>' +
-      '<label class="font-1-xs">Ordenar<select id="component-sort" class="input-text"><option value="preco-asc">Menor preço</option><option value="preco-desc">Maior preço</option><option value="nome">Nome</option></select></label>' +
+      '<div class="catalog-toolbar glass-card"><label class="catalog-search font-1-xs">Buscar peça<input class="input-text" id="component-search" type="search" placeholder="Marca, modelo ou código"></label>' +
+      '<label class="font-1-xs"><span id="brand-filter-label">Marca</span><select id="brand-filter" class="input-text" aria-labelledby="brand-filter-label"><option value="">Todas</option>' + [...new Set(produtos.map((p) => p.fabricante).filter(Boolean))].sort((a,b) => a.localeCompare(b,"pt-BR")).map((marca) => '<option>' + h(marca) + '</option>').join("") + '</select></label>' +
+      '<label class="font-1-xs"><span id="component-sort-label">Ordenar</span><select id="component-sort" class="input-text" aria-labelledby="component-sort-label"><option value="preco-asc">Menor preço</option><option value="preco-desc">Maior preço</option><option value="nome">Nome</option></select></label>' +
+      '<button type="button" id="reset-catalog-filters" class="btn-ghost catalog-reset" aria-label="Limpar filtros">Limpar filtros</button>' +
       '</div><p class="catalog-context">' + (temPecas ? 'Mostrando peças sem problemas identificados com as que você já escolheu. Quando faltam informações, ainda é preciso conferir.' : 'Escolha a primeira peça. Vamos conferir as próximas opções com base no que você selecionar.') + '</p>' +
       '<p id="catalog-count" class="font-2-xs summary-note" role="status"></p><section id="catalog-results" class="catalog-grid" aria-label="Peças da categoria"></section><div id="catalog-exclusions"></div><nav class="catalog-pagination" aria-label="Páginas do catálogo"><button type="button" id="previous-products" class="btn-ghost" aria-label="Página anterior do catálogo">Anterior</button><span id="catalog-page" class="font-2-xs"></span><button type="button" id="next-products" class="btn-ghost" aria-label="Próxima página do catálogo">Próxima</button></nav>';
     const campoBusca = main.querySelector("#component-search");
@@ -65,6 +66,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       main.querySelector("#next-products").disabled = pagina >= paginas;
     }
     [campoBusca, marca, ordem].forEach((campo) => campo.addEventListener(campo === campoBusca ? "input" : "change", () => { pagina=1; renderizar(); }));
+    main.querySelector("#reset-catalog-filters").onclick = () => {
+      campoBusca.value = "";
+      marca.value = "";
+      ordem.value = "preco-asc";
+      pagina = 1;
+      renderizar();
+      campoBusca.focus({preventScroll:true});
+    };
     main.querySelector("#previous-products").onclick = () => { pagina--; renderizar(); };
     main.querySelector("#next-products").onclick = () => { pagina++; renderizar(); };
     main.querySelector("#catalog-results").addEventListener("click", async (event) => {

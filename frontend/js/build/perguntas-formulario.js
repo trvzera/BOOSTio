@@ -16,16 +16,7 @@ export const perguntas = [
     tag: "Etapa 02",
     titulo: "Quanto você pode gastar no computador?",
     descricao:
-      "Defina seu limite total. O mínimo para as peças depende do uso escolhido; a reserva de periféricos sai desse mesmo valor.",
-    opcoes: [
-      ["ate-3000", "Até R$ 3.000", "Configuração essencial e econômica."],
-      ["3000-5000", "Até R$ 5.000", "Desempenho equilibrado para o dia a dia."],
-      [
-        "5000-8000",
-        "Até R$ 8.000",
-        "Mais potência para jogos e tarefas exigentes.",
-      ],
-    ],
+      "Escolha uma das faixas ou digite seu limite total. Se incluir periféricos, a reserva deles sai desse mesmo valor.",
   },
   {
     chave: "pecas",
@@ -33,7 +24,7 @@ export const perguntas = [
     tag: "Etapa 03",
     titulo: "O que você já possui?",
     descricao:
-      "Selecione as peças que vai reaproveitar e informe os modelos. Começando do zero? Marque a primeira opção.",
+      "Marque as peças que já tem e informe os modelos. Começando do zero? Escolha “Ainda não tenho peças”.",
     multipla: true,
     opcoes: [
       ["nenhuma", "Ainda não tenho peças"],
@@ -51,13 +42,13 @@ export const perguntas = [
       ["gabinete", "Gabinete", "A caixa onde as peças ficam instaladas."],
       [
         "cooler",
-        "Resfriador a ar",
-        "Air cooler · ajuda a resfriar o processador.",
+        "Air cooler",
+        "Resfria o processador com um dissipador e uma ventoinha.",
       ],
       [
         "water-cooler",
-        "Resfriador a líquido",
-        "Water cooler · resfria o processador com líquido.",
+        "Water cooler",
+        "Resfria o processador com líquido e um radiador.",
       ],
       ["fans", "Ventoinhas (fans)", "Fazem o ar circular dentro do gabinete."],
     ],
@@ -98,11 +89,11 @@ export const perguntas = [
   },
   {
     chave: "aparencia",
-    etapa: "Aparência",
+    etapa: "Preferências",
     tag: "Etapa 06",
-    titulo: "Como você quer o visual do computador?",
+    titulo: "Como você prefere montar seu PC?",
     descricao:
-      "Escolha tamanho, estilo e cor, ou deixe sem preferência. Vamos tentar seguir suas preferências. Se não houver uma opção adequada, adaptaremos o visual sem ultrapassar o orçamento nem prejudicar a compatibilidade.",
+      "Escolha entre desempenho e custo-benefício. Você também pode indicar a marca do processador e o visual do PC. Podemos adaptar a aparência para respeitar seu orçamento e o encaixe das peças.",
     opcoes: [],
   },
 ];

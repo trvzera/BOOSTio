@@ -12,15 +12,8 @@ export function prioridadeMontagemValida(valor) {
 const marcas = [["sem-preferencia", "Sem preferência"], ["intel", "Intel"], ["amd", "AMD"]];
 export const preferenciaProcessadorValida = valor => marcas.some(([chave]) => chave === valor);
 
-export function preferenciasMontagemHtml(valorAtual, marcaAtual = "sem-preferencia") {
-  return `
-    <div class="build-action-heading">
-      <h2 id="generation-priority-title" class="font-1-l" tabindex="-1">Antes de gerar sua build</h2>
-      <button type="button" class="build-action-close" data-priority-cancel aria-label="Fechar confirmação">×</button>
-    </div>
-    <p id="generation-priority-description">Dê o toque final na montagem. Seu limite de orçamento continua o mesmo.</p>
-    <form class="generation-priority-form">
-      <fieldset aria-describedby="generation-brand-help">
+export function camposPreferenciasHtml(valorAtual, marcaAtual = "sem-preferencia") {
+  return `<fieldset aria-describedby="generation-brand-help">
         <legend>Tem preferência pela marca do processador?</legend>
         <div class="generation-brand-options">
           ${marcas.map(([valor, titulo]) => `<label class="generation-priority-option">
@@ -40,7 +33,18 @@ export function preferenciasMontagemHtml(valorAtual, marcaAtual = "sem-preferenc
               <span class="generation-choice-copy"><strong>${titulo}</strong><span>${descricao}</span></span>
             </label>`).join("")}
         </div>
-      </fieldset>
+      </fieldset>`;
+}
+
+export function preferenciasMontagemHtml(valorAtual, marcaAtual = "sem-preferencia") {
+  return `
+    <div class="build-action-heading">
+      <h2 id="generation-priority-title" class="font-1-l" tabindex="-1">Antes de gerar sua build</h2>
+      <button type="button" class="build-action-close" data-priority-cancel aria-label="Fechar confirmação">×</button>
+    </div>
+    <p id="generation-priority-description">Dê o toque final na montagem. Seu limite de orçamento continua o mesmo.</p>
+    <form class="generation-priority-form">
+      ${camposPreferenciasHtml(valorAtual, marcaAtual)}
       <div class="generation-priority-actions">
         <button type="button" class="btn-ghost" data-priority-cancel aria-label="Voltar às respostas do formulário">Voltar às respostas</button>
         <button type="submit" class="btn-primary-form" aria-label="Gerar build com as preferências escolhidas" ${prioridadeMontagemValida(valorAtual) && preferenciaProcessadorValida(marcaAtual) ? "" : "disabled"}>Gerar build</button>

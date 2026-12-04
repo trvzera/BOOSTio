@@ -4,20 +4,21 @@ import { normalizarRede, vincularRede } from "../build/rede.js";
 import { normalizarAparencia, aparenciaHtml, atualizarGuiaPorteGabinete } from "../build/aparencia.js";
 import { prioridadesUso, orientacoesEtapas } from "../build/uso-formulario.js";
 import { perguntas, exemplosPecas } from "../build/perguntas-formulario.js";
-import { perfisUso, minimoUso, orcamentoInicialUso } from "../build/perfis-uso.js";
+import { perfisUso, minimoUso } from "../build/perfis-uso.js";
 import { comprimentosCabosCatalogo, validarCaboFormulario } from "../build/cabos-formulario.js";
 import { ajustarGuiasConhecimento } from "../conta/preferencias-uso.js";
 import { iniciarImagens } from "../build/imagens-produtos.js";
 import { planejamentoLocal } from "../build/planejamento.js";
-import { orcamentoValido, dividirOrcamento, avaliarOrcamentoGeracao } from "../build/orcamento-formulario.js";
+import { orcamentoValido, dividirOrcamento, avaliarOrcamentoGeracao, faixasOrcamentoFormulario, FAIXA_ORCAMENTO_PADRAO } from "../build/orcamento-formulario.js";
 import { feedbackGeracao } from "../build/generation-feedback.js";
-import { confirmarPrioridadeMontagem, prioridadeMontagemValida } from "../build/generation-priority.js";
+import { camposPreferenciasHtml, preferenciaProcessadorValida, prioridadeMontagemValida } from "../build/generation-priority.js";
 import { carregarPerfil } from "../conta/perfil.js";
 import { acompanharCarregamento } from "../components/page-loading.js";
 import { criarBuild, verificarEspacoBuild, catalogoBuilds } from "../api/build/builds.js";
 import { pecasPropriasFormulario, reconhecerPecaPropria, categoriaPecaPropria } from "../build/pecas-proprias.js";
 import { buscarUsuarioLogado } from "../api/usuario/buscarUsuarioLogado.js";
-import { iconeAnimado, iniciarIcones } from "../components/ui.js";
+import { iconeAnimado, iconeEstatico, iniciarIcones } from "../components/ui.js";
+import { iniciarDetalhesAnimados } from "../components/animated-details.js";
 import { iniciarControlesNumericos } from "../components/number-stepper.js";
 import { atualizarValor } from "../components/value-transition.js";
 import { anunciarStatus, cancelarAnuncioStatus } from "../components/status-messages.js";
@@ -32,28 +33,38 @@ document.addEventListener("DOMContentLoaded", async () => {
   const conteudo = document.querySelector("#question-content");
   const painel = document.querySelector("#question-info");
   const telaCompacta = window.matchMedia("(max-width: 850px)");
+  const telaComSeletor = window.matchMedia("(max-width: 600px)");
+  const seletorEtapas = document.querySelector(".form-steps");
+  const botaoEtapas = document.querySelector("#form-steps-toggle");
+  const etapaVisivel = document.querySelector("#form-steps-current");
+  const botoesEtapas = [...seletorEtapas.querySelectorAll(".form-step")];
   const tocarSom = criarSonsFormulario();
   const reproduzirFundo = criarFundoFormulario(document.querySelector("[data-form-background]"));
   await acompanharCarregamento(carregarPerfil().catch(() => null));
   const planejamento = planejamentoLocal();
-  const respostas = {rede:normalizarRede(),aparencia:normalizarAparencia(),orcamento:"ate-3000",orcamentoPersonalizado:3000,orcamentoAlterado:false};
+  const respostas = {preferenciaProcessador:"sem-preferencia",rede:normalizarRede(),aparencia:normalizarAparencia(),orcamento:FAIXA_ORCAMENTO_PADRAO};
   let cabosDisponiveis = [];
   let catalogoProprio;
   const carregarPecasProprias=()=>catalogoProprio??=catalogoBuilds().then(r=>r.pecas).catch(e=>{catalogoProprio=null;throw e;});
   if (planejamento.usarBudget && planejamento.budget != null) {
     respostas.orcamento = "personalizado";
     respostas.orcamentoPersonalizado = planejamento.budget;
-    respostas.orcamentoAlterado = true;
   }
   let indiceAtual = 0;
   let geracaoPergunta = 0;
   const animacoesCheckbox = new Map();
   const estadosCheckbox = new Map();
   const paginaConfiguracaoBuild = "./configuracao-build.html";
+  const linkMontagemManual = `<a href="${paginaConfiguracaoBuild}" class="btn-ghost manual-build-link" aria-label="Montar manualmente no editor de build">Montar manualmente ${iconeAnimado("arrow")}</a>`;
   const moeda = new Intl.NumberFormat("pt-BR", {
     style: "currency",
     currency: "BRL",
     maximumFractionDigits: 2,
+  });
+  const moedaFaixa = new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+    maximumFractionDigits: 0,
   });
 
   function escaparHtml(valor = "") {
@@ -66,10 +77,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function atualizarMenu() {
-    document.querySelector("#forms-header").dataset.activeStep=`Etapa ${indiceAtual+1} de ${perguntas.length} · ${perguntas[indiceAtual].etapa}`;
-    document.querySelectorAll(".form-step").forEach((item, indice) => {
+    const etapa = `Etapa ${indiceAtual + 1} de ${perguntas.length} · ${perguntas[indiceAtual].etapa}`;
+    etapaVisivel.textContent = etapa;
+    botaoEtapas.setAttribute("aria-label", "Etapas do formulário. " + etapa);
+    botoesEtapas.forEach((item, indice) => {
       item.classList.toggle("active", indice === indiceAtual);
       item.classList.toggle("completed", indice < indiceAtual);
+      if (indice === indiceAtual) item.setAttribute("aria-current", "step");
+      else item.removeAttribute("aria-current");
       item.disabled = perguntas.slice(0,indice).some((_,i) => !etapaRespondida(i));
       item.querySelector(".form-step-number").innerHTML =
         indice < indiceAtual
@@ -87,7 +102,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     painel.classList.remove("question-enter");
     void painel.offsetWidth;
     painel.classList.add("question-enter");
-    painel.innerHTML = `<div class="question-intro"><span class="question-tag font-1-xs">Montagem inteligente · ${pergunta.tag}</span><h1 class="font-1-xl">${pergunta.titulo}</h1><p class="font-2-s">${pergunta.descricao}</p></div><div class="manual-build"><a href="./configuracao-build.html" class="btn-ghost" aria-label="Montar manualmente no editor de build">Prefere escolher as peças? Montar manualmente</a></div>`;
+    const acesso = pergunta.chave === "pecas" ? "" : `<div class="manual-build">${linkMontagemManual}</div>`;
+    painel.innerHTML = `<div class="question-intro"><span class="question-tag font-1-xs">Montagem inteligente · ${pergunta.tag}</span><h1 class="font-1-xl">${pergunta.titulo}</h1><p class="font-2-s">${pergunta.descricao}</p></div>${acesso}`;
   }
 
   function ajudaEtapaHtml(pergunta) {
@@ -112,8 +128,12 @@ document.addEventListener("DOMContentLoaded", async () => {
       ? respostas.pecas || []
       : [respostas[pergunta.chave]];
     const tipo = pergunta.multipla ? "checkbox" : "radio";
-    return pergunta.opcoes
-      .filter(([valor]) => pergunta.chave !== "orcamento" || faixas[valor] >= minimoUso(respostas.objetivo))
+    const opcoes = pergunta.chave === "orcamento"
+      ? Object.entries(faixasOrcamentoFormulario(respostas.objetivo)).map(([faixa, valor]) => [
+        faixa, `${faixa === "orcamento-minimo" ? "Mínimo" : "Até"} ${moedaFaixa.format(valor)}`,
+      ])
+      : pergunta.opcoes;
+    return opcoes
       .map(([valor, titulo, descricao]) => {
         const selecionada = selecionadas.includes(valor);
         const atributosPeca = pergunta.chave === "pecas"
@@ -123,7 +143,9 @@ document.addEventListener("DOMContentLoaded", async () => {
           ? detalhePecaHtml(valor, titulo)
           : "";
 
-        return `<div class="option-card${detalhe ? " has-piece-detail" : ""}"${atributosPeca}><input type="${tipo}" name="${pergunta.chave}" id="${valor}" value="${valor}" ${selecionada ? "checked" : ""}><label for="${valor}"><span class="choice-control ${pergunta.multipla ? "choice-control-lottie" : ""}" ${pergunta.multipla ? `id="check-${valor}"` : ""} aria-hidden="true"></span><span><span class="option-title font-1-m-b">${titulo}</span>${descricao ? `<span class="option-desc font-2-xs"${pergunta.chave === "pecas" ? " data-knowledge-beginner" : ""}>${descricao}</span>` : ""}</span></label>${detalhe}</div>`;
+        const checkbox = pergunta.multipla ? `<span class="choice-control choice-control-lottie" id="check-${valor}" aria-hidden="true">${iconeEstatico("checkbox")}</span>`
+          : '<span class="choice-control" aria-hidden="true"></span>';
+        return `<div class="option-card${detalhe ? " has-piece-detail" : ""}"${atributosPeca}><input type="${tipo}" name="${pergunta.chave}" id="${valor}" value="${valor}" ${selecionada ? "checked" : ""}><label for="${valor}">${checkbox}<span><span class="option-title font-1-m-b">${titulo}</span>${descricao ? `<span class="option-desc font-2-xs"${pergunta.chave === "pecas" ? " data-knowledge-beginner" : ""}>${descricao}</span>` : ""}</span></label>${detalhe}</div>`;
       })
       .join("");
   }
@@ -134,11 +156,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     const detalhe = respostas.pecasDetalhes?.[valor] || "";
     const placeholder = exemplosPecas[valor] || "Informe a marca e o modelo";
 
-    return `<div class="piece-detail${visivel ? " is-visible" : ""}"><label class="font-1-xs" for="detalhe-${valor}">Informe o modelo: ${titulo.toLowerCase()}</label><input class="piece-model-input font-2-xs" type="text" id="detalhe-${valor}" data-piece-detail="${valor}" value="${escaparHtml(detalhe)}" placeholder="${placeholder}" maxlength="120" autocomplete="off" list="modelos-${valor}" required aria-describedby="ajuda-${valor}"><datalist id="modelos-${valor}"></datalist><span class="piece-detail-help font-2-xs" id="ajuda-${valor}" role="status" aria-live="polite">Informe marca e modelo para verificarmos se as peças funcionam juntas.</span></div>`;
+    const opcional = listaPerifericos.some(([tipo]) => tipo === valor);
+    const rotulo = opcional ? "Modelo (opcional)" : "Informe o modelo";
+    const ajuda = opcional ? "Se deixar em branco, vamos reaproveitar este item sem verificar o modelo." : "Informe marca e modelo para verificarmos se as peças funcionam juntas.";
+    return `<div class="piece-detail${visivel ? " is-visible" : ""}"><label class="font-1-xs" for="detalhe-${valor}">${rotulo}: ${titulo.toLowerCase()}</label><input class="piece-model-input font-2-xs" type="text" id="detalhe-${valor}" data-piece-detail="${valor}" value="${escaparHtml(detalhe)}" placeholder="${placeholder}" maxlength="120" autocomplete="off" list="modelos-${valor}" ${opcional ? "" : "required"} aria-describedby="ajuda-${valor}"><datalist id="modelos-${valor}"></datalist><span class="piece-detail-help font-2-xs" id="ajuda-${valor}" role="status" aria-live="polite">${ajuda}</span></div>`;
   }
 
   function rangeHtml() {
-    const recebido = respostas.orcamentoPersonalizado ?? orcamentoInicialUso(respostas.objetivo);
+    const recebido = valorOrcamento();
     const valor = Number.isFinite(recebido) ? recebido : "";
     const maximo = Math.max(20000,valor);
     const isActive = respostas.orcamento === "personalizado" ? "active" : "";
@@ -182,8 +207,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     iniciarControlesNumericos(alvo); iniciarIcones(alvo); atualizarReserva();
   }
 
-  const faixas = {"ate-3000":3000,"3000-5000":5000,"5000-8000":8000};
-  const valorOrcamento = () => respostas.orcamento === "personalizado" ? respostas.orcamentoPersonalizado : faixas[respostas.orcamento];
+  const valorOrcamento = () => respostas.orcamento === "personalizado"
+    ? respostas.orcamentoPersonalizado
+    : faixasOrcamentoFormulario(respostas.objetivo)[respostas.orcamento];
   function atualizarReserva(anunciar = false) {
     const valor = valorOrcamento() || 0;
     const percentual = respostas.incluirPerifericos ? respostas.percentualPerifericos ?? 20 : 0;
@@ -201,7 +227,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function progressoRange(valor) {
-    return Number.isFinite(valor) ? Math.min(100,Math.max(0,(valor - minimoUso(respostas.objetivo)) / (Math.max(20000,respostas.orcamentoPersonalizado || 0) - minimoUso(respostas.objetivo)) * 100)) : 0;
+    return Number.isFinite(valor) ? Math.min(100,Math.max(0,(valor - minimoUso(respostas.objetivo)) / (Math.max(20000,valor) - minimoUso(respostas.objetivo)) * 100)) : 0;
   }
 
   function renderizarPergunta() {
@@ -216,15 +242,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     void conteudo.offsetWidth;
     conteudo.classList.add("question-enter");
     conteudo.classList.toggle("pieces-question-content", pergunta.chave === "pecas");
-    const rotuloAvancar = indiceAtual === perguntas.length - 1 ? "Revisar e gerar" : "Avançar";
+    const rotuloAvancar = indiceAtual === perguntas.length - 1 ? "Gerar build" : "Avançar";
     const campos = pergunta.chave === "aparencia" ? '<div id="form-appearance" aria-busy="true"><p class="font-2-xs">Carregando referências do catálogo…</p></div>' : pergunta.chave === "rede" ? '<div id="form-network"></div>' : `<fieldset class="question-options ${pergunta.multipla ? "pieces-grid" : ""}"><legend class="sr-only">${pergunta.titulo}</legend>${opcoesHtml(pergunta)}</fieldset>`;
     conteudo.innerHTML = `
       <div class="options-heading">
-        <p class="font-1-m-b">${pergunta.chave === "aparencia" ? "Preferências opcionais" : pergunta.chave === "rede" ? "Planeje sua conexão" : pergunta.multipla ? "Selecione as opções aplicáveis" : "Escolha uma opção"}</p>
+        <p class="font-1-m-b">${pergunta.chave === "aparencia" ? "Personalize sua montagem" : pergunta.chave === "rede" ? "Planeje sua conexão" : pergunta.multipla ? "Selecione as opções aplicáveis" : "Escolha uma opção"}</p>
         <span class="font-2-xs">${indiceAtual + 1} de ${perguntas.length}</span>
       </div>
-      ${pergunta.chave === "aparencia" ? '<p class="question-scroll-cue font-2-xs" id="appearance-scroll-help"><span aria-hidden="true">↓</span> Role nesta área para ver todas as opções de cor, tamanho e estilo.</p>' : ""}
+      ${pergunta.chave === "aparencia" ? '<p class="question-scroll-cue font-2-xs" id="appearance-scroll-help"><span aria-hidden="true">↓</span> Role para ver a marca, a prioridade e as opções de visual.</p>' : ""}
       <div class="question-options-scroll" role="region" aria-label="Respostas da etapa ${indiceAtual + 1}"${pergunta.chave === "aparencia" ? ' aria-describedby="appearance-scroll-help"' : ""} tabindex="0">
+      ${pergunta.chave === "pecas" ? `<details class="owned-build-tip" data-animated-details>
+        <summary class="font-1-s">Já tenho todas as peças ${iconeAnimado("chevron")}</summary>
+        <div class="owned-build-tip-content">
+          <p class="font-2-xs">Registre suas peças e confira a compatibilidade no editor.</p>
+          ${linkMontagemManual}
+        </div>
+      </details>` : ""}
+      ${pergunta.chave === "aparencia" ? `<div class="generation-priority-form" data-generation-preferences>${camposPreferenciasHtml(respostas.prioridadeMontagem, respostas.preferenciaProcessador)}</div>` : ""}
       ${pergunta.chave === "orcamento" ? `<div class="budget-fields">${campos}${rangeHtml()}</div>` : campos}
       ${pergunta.chave === "perifericos" ? '<div id="perifericos-fields"></div>' : ""}
       ${ajudaEtapaHtml(pergunta)}
@@ -234,7 +268,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         <button type="button" class="btn-primary-form" id="next-question" aria-label="${rotuloAvancar}" ${podeAvancar() ? "" : "disabled"}><span>${rotuloAvancar}</span>${iconeAnimado("arrow")}</button>
       </div>`;
     if (pergunta.chave === "rede") void renderizarRedeFormulario();
-    if(pergunta.chave === "aparencia") void renderizarAparencia();
+    if (pergunta.chave === "aparencia") {
+      const preferencias = conteudo.querySelector("[data-generation-preferences]");
+      preferencias.addEventListener("change", () => {
+        respostas.preferenciaProcessador = preferencias.querySelector('[name="preferencia_processador"]:checked').value;
+        respostas.prioridadeMontagem = preferencias.querySelector('[name="prioridade_montagem"]:checked')?.value;
+        conteudo.querySelector("#next-question").disabled = !podeAvancar();
+      });
+      void renderizarAparencia();
+    }
     if(pergunta.chave === "objetivo") atualizarPrioridadeUso();
     conteudo
       .querySelector("#previous-question")
@@ -256,7 +298,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       iniciarCheckboxesLottie(geracao).catch(() => {});
     }
     iniciarControlesNumericos(conteudo);
+    iniciarDetalhesAnimados(conteudo);
     iniciarIcones(conteudo);
+    iniciarIcones(painel);
     ajustarGuiasConhecimento(conteudo);
     posicionarComplementos();
   }
@@ -319,17 +363,17 @@ document.addEventListener("DOMContentLoaded", async () => {
           const r=reconhecerPecaPropria(catalogo,tipo,valor);
           const texto=r.estado==="encontrada"?"Modelo encontrado no catálogo. Usaremos a ficha cadastrada para verificar a compatibilidade."
             :r.estado==="ambigua"?"Há mais de uma variante com esse nome. As especificações precisam ser confirmadas."
-            :r.estado==="vazio"?"Digite ou escolha um modelo cadastrado."
+            :r.estado==="vazio"?(input.required ? "Digite ou escolha um modelo cadastrado." : "Você pode continuar sem informar o modelo.")
             :["processador","placa_video","fonte"].includes(categoriaPecaPropria(tipo))?"Modelo não encontrado. Para processador, placa de vídeo e fonte precisamos do modelo exato do catálogo para calcular o consumo; escolha um da lista."
             :"Modelo não encontrado. Você pode continuar, mas as especificações e a compatibilidade ficarão a confirmar.";
           if(ajuda.textContent!==texto)ajuda.textContent=texto;
-        }catch(erro){if(input.isConnected)ajuda.textContent=["offline","conexao","timeout"].includes(erro.codigo)?erro.message:"Não conseguimos consultar a lista de peças. Informe o modelo; vamos avisar sobre as informações que ainda precisam ser confirmadas.";}
+        }catch(erro){if(!input.required && !valor.trim())return;if(input.isConnected)ajuda.textContent=["offline","conexao","timeout"].includes(erro.codigo)?erro.message:"Não conseguimos consultar a lista de peças. Informe o modelo; vamos avisar sobre as informações que ainda precisam ser confirmadas.";}
       };
       input.addEventListener("focus",ajudar,{once:true});
       input.addEventListener("input", () => {
         respostas.pecasDetalhes ??= {};
         respostas.pecasDetalhes[input.dataset.pieceDetail] = input.value;
-        input.classList.toggle("invalid", input.value.trim().length === 0);
+        input.classList.toggle("invalid", input.required && !input.value.trim());
         conteudo.querySelector("#next-question").disabled = !podeAvancar();
         void ajudar();
       });
@@ -428,12 +472,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function etapaRespondida(indice) {
-    if (perguntas[indice].chave === "aparencia") return true;
+    if (perguntas[indice].chave === "aparencia") return prioridadeMontagemValida(respostas.prioridadeMontagem) && preferenciaProcessadorValida(respostas.preferenciaProcessador);
     if (perguntas[indice].chave === "rede") return !validarCaboFormulario(respostas.rede,cabosDisponiveis);
     if (perguntas[indice].chave === "orcamento") return avaliarOrcamentoGeracao(valorOrcamento(),respostas.incluirPerifericos ? respostas.percentualPerifericos : 0,respostas.objetivo).valido;
     if (perguntas[indice].chave === "perifericos") {
       if (!respostas.perifericos) return false;
-      if (respostas.perifericos === "alguns-perifericos" && (!(respostas.perifericosProprios?.length) || !respostas.perifericosProprios.every(tipo => respostas.pecasDetalhes?.[tipo]?.trim()))) return false;
+      if (respostas.perifericos === "alguns-perifericos" && !respostas.perifericosProprios?.length) return false;
       return avaliarOrcamentoGeracao(valorOrcamento(),respostas.incluirPerifericos ? respostas.percentualPerifericos : 0,respostas.objetivo).valido;
     }
     const resposta = respostas[perguntas[indice].chave];
@@ -477,21 +521,17 @@ document.addEventListener("DOMContentLoaded", async () => {
       sincronizarCamposDetalhesPecas();
     }
     if (pergunta.chave === "objetivo") {
-      if (!respostas.orcamentoAlterado) {
-        const inicial=orcamentoInicialUso(respostas.objetivo);
-        respostas.orcamento=inicial===3000?"ate-3000":"personalizado";
-        respostas.orcamentoPersonalizado=inicial;
-      }
       atualizarPrioridadeUso();
     }
     if (pergunta.chave === "perifericos") renderizarCamposPerifericos();
     if (pergunta.chave === "orcamento") {
-      respostas.orcamentoAlterado = true;
-      const valor = faixas[input.value];
-      respostas.orcamentoPersonalizado = valor;
+      const valor = valorOrcamento();
+      const slider = conteudo.querySelector("#budget-range");
       conteudo.querySelector("#budget-input").value = valor;
       conteudo.querySelector("#budget-input").dispatchEvent(new Event("change",{bubbles:true}));
-      conteudo.querySelector("#budget-range").value = valor;
+      slider.max = 20000;
+      slider.value = valor;
+      slider.style.setProperty("--range-progress", `${progressoRange(valor)}%`);
       atualizarValor(conteudo.querySelector("#budget-value"),moeda.format(valor),valor);
       const budgetRange = conteudo.querySelector(".budget-range");
       if (budgetRange) budgetRange.classList.remove("active");
@@ -502,7 +542,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function atualizarRange(evento) {
-    respostas.orcamentoAlterado = true;
     respostas.orcamentoPersonalizado = evento.target.valueAsNumber;
     respostas.orcamento = "personalizado";
     atualizarValor(conteudo.querySelector("#budget-value"),Number.isFinite(respostas.orcamentoPersonalizado) ? moeda.format(respostas.orcamentoPersonalizado) : "Informe um valor",respostas.orcamentoPersonalizado);
@@ -530,41 +569,28 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   let gerando = false;
-  let confirmando = false;
   let mensagensGeracao;
   const pararMensagens = () => clearInterval(mensagensGeracao);
   window.addEventListener("pagehide",pararMensagens);
   function avancar() {
-    if (gerando || confirmando || !podeAvancar()) return;
-    tocarSom("avancar");
-    reproduzirFundo();
+    if (gerando || !podeAvancar()) return;
     if (indiceAtual === perguntas.length - 1) {
-      confirmarGeracao();
+      void mostrarGerando();
       return;
     }
+    tocarSom("avancar");
+    reproduzirFundo();
     navegarPara(indiceAtual + 1);
   }
 
-  async function confirmarGeracao() {
-    if (gerando || confirmando) return;
-    confirmando = true;
-    try {
-      const preferencias = await confirmarPrioridadeMontagem(respostas.prioridadeMontagem, respostas.preferenciaProcessador);
-      if (!preferencias) return;
-      respostas.prioridadeMontagem = preferencias.prioridade_montagem;
-      respostas.preferenciaProcessador = preferencias.preferencia_processador;
-      mostrarGerando();
-    } finally {
-      confirmando = false;
-    }
-  }
-
   function navegarPara(indice) {
+    alternarSeletor(false);
     indiceAtual = indice;
     atualizarMenu();
     renderizarPergunta();
     document.querySelector("#questions").scrollTop = 0;
     painel.scrollTop = 0;
+    if (telaCompacta.matches && window.scrollY > 0) window.scrollTo({top:0,behavior:"instant"});
     const titulo = painel.querySelector("h1");
     titulo?.setAttribute("tabindex", "-1");
     titulo?.focus({preventScroll:true});
@@ -572,7 +598,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   async function mostrarGerando() {
     if (gerando) return;
-    if (!prioridadeMontagemValida(respostas.prioridadeMontagem)) return confirmarGeracao();
+    if (!prioridadeMontagemValida(respostas.prioridadeMontagem)) return navegarPara(perguntas.length - 1);
     gerando = true;
     document.querySelector("#questions").dataset.formState = "loading";
     conteudo.querySelectorAll("#form-navigation button, #tentar-gerar-build").forEach(botao => botao.disabled = true);
@@ -601,8 +627,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         mensagem.textContent = frases[++frase % frases.length];
         conteudo.querySelector("#generation-elapsed").textContent=`${Math.floor((Date.now()-inicio)/1000)} s decorridos · A seleção pode incluir uma revisão automática. Não é necessário reenviar.`;
       },4000);
-      const orcamento = respostas.orcamento === "personalizado"
-        ? respostas.orcamentoPersonalizado : faixas[respostas.orcamento];
+      const orcamento = valorOrcamento();
       const utilidade = perguntas[0].opcoes.find(opcao => opcao[0] === respostas.objetivo)?.[1] || respostas.objetivo;
 
       const resposta = await criarBuild({nome: `PC para ${utilidade}`, descricao: `Montagem para ${utilidade}.`, utilidade, orcamento,
@@ -622,7 +647,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       conteudo.querySelectorAll("[data-generation-step]").forEach(botao => botao.addEventListener("click",() => {
         const indice = perguntas.findIndex(pergunta => pergunta.chave === botao.dataset.generationStep);
         if (indice >= 0) navegarPara(indice);
-        else if (botao.dataset.generationStep === "preferencias") confirmarGeracao();
+        else if (botao.dataset.generationStep === "preferencias") navegarPara(perguntas.length - 1);
       }));
       conteudo.querySelector("#generation-budget-form")?.addEventListener("submit",evento => {
         evento.preventDefault();
@@ -644,13 +669,37 @@ document.addEventListener("DOMContentLoaded", async () => {
     } finally { pararMensagens(); }
   }
 
-  document
-    .querySelectorAll(".form-step")
-    .forEach((botao) =>
-      botao.addEventListener("click", () =>
-        navegarPara(Number(botao.dataset.step)),
-      ),
-    );
+  function alternarSeletor(aberto) {
+    botaoEtapas.setAttribute("aria-expanded", String(aberto));
+  }
+
+  botaoEtapas.insertAdjacentHTML("beforeend",iconeAnimado("chevron"));
+  botaoEtapas.addEventListener("click", () => {
+    const aberto = botaoEtapas.getAttribute("aria-expanded") === "true";
+    alternarSeletor(!aberto);
+    if (!aberto) iniciarIcones(seletorEtapas);
+  });
+  seletorEtapas.addEventListener("keydown", evento => {
+    if (evento.key !== "Escape" || botaoEtapas.getAttribute("aria-expanded") !== "true") return;
+    evento.preventDefault();
+    alternarSeletor(false);
+    botaoEtapas.focus();
+  });
+  seletorEtapas.addEventListener("focusout", evento => {
+    if (!seletorEtapas.contains(evento.relatedTarget)) alternarSeletor(false);
+  });
+  document.addEventListener("click", evento => {
+    if (!seletorEtapas.contains(evento.target)) alternarSeletor(false);
+  });
+  telaComSeletor.addEventListener("change", () => alternarSeletor(false));
+  botoesEtapas.forEach(botao => botao.addEventListener("click", () => {
+    const indice = Number(botao.dataset.step);
+    if (indice !== indiceAtual) navegarPara(indice);
+    else if (telaComSeletor.matches) {
+      alternarSeletor(false);
+      botaoEtapas.focus();
+    }
+  }));
   document.addEventListener("boostio:experience-changed", () => ajustarGuiasConhecimento(conteudo));
   atualizarMenu();
   renderizarPergunta();

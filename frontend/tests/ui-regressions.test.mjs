@@ -88,12 +88,15 @@ test("configurações enquadra o Lottie sem escala CSS e tem fallback reconhecí
   assert.doesNotMatch(css,/\[data-lottie="user"\] svg\s*\{\s*transform: scale/);
   assert.match(css,/\.profile-link:focus-visible \.ui-lottie \{ color: inherit; \}/);
   const icone = iconeAnimado("user");
-  assert.match(icone,/aria-hidden="true"/); assert.match(icone,/<svg viewBox="0 0 24 24"/);
+  assert.match(icone,/aria-hidden="true"/); assert.match(icone,/icones-estaticos\.svg#user"/);
+  const sprite = await readFile(new URL("../lottie/icones-estaticos.svg",import.meta.url),"utf8");
+  assert.match(sprite,/<symbol id="user" viewBox="175 170 750 750"/);
   assert.doesNotMatch(icone,/●/);
 });
 
 test("seletores de montagem e desempenho registram os quatro novos Lotties com alternativa estática",async () => {
   const ui = await readFile(new URL("../js/components/ui.js",import.meta.url),"utf8");
+  const sprite = await readFile(new URL("../lottie/icones-estaticos.svg",import.meta.url),"utf8");
   for (const nome of ["gamepad","microchip","handsparkle","normalhand"]) {
     assert.ok(ui.includes(nome + ':"' + nome + '.json"'));
     const arquivo = JSON.parse(await readFile(new URL("../lottie/" + nome + ".json",import.meta.url),"utf8"));
@@ -101,7 +104,8 @@ test("seletores de montagem e desempenho registram os quatro novos Lotties com a
     const icone = iconeAnimado(nome);
     assert.ok(icone.includes('data-lottie="' + nome + '"'));
     assert.match(icone,/aria-hidden="true"/);
-    assert.match(icone,/<span class="ui-icon-fallback"><svg viewBox="0 0 24 24"/);
+    assert.ok(icone.includes('icones-estaticos.svg#' + nome + '"'));
+    assert.ok(sprite.includes('<symbol id="' + nome + '"'));
   }
 });
 
@@ -130,14 +134,14 @@ test("tooltip não gera novas mutações ao repetir o mesmo motivo", () => {
   definirTextoSeMudou(elemento,"Aguarde o envio.");
   assert.equal(escritas,2);
 });
-test("visitante não entra em loop no login e só recebe Entrar/Criar conta no menu", () => {
+test("visitante não entra em loop no login e tem atalho público de montagem", () => {
   assert.equal(redirecionamentoSessao("login.html",false),null);
   assert.equal(redirecionamentoSessao("signin.html",false),null);
   assert.equal(redirecionamentoSessao("formulario.html",false),"login.html");
   assert.equal(redirecionamentoSessao("configuracoes.html",false),"login.html");
   assert.equal(redirecionamentoSessao("login.html",true),"index.html");
   assert.deepEqual(linksVisitante.map(link => link.pagina),["login.html","signin.html"]);
-  assert.ok(linksAutenticado.every(link => !link.pagina.includes("#")));
+  assert.equal(linksAutenticado.find(link => link.rotulo === "Monte o seu")?.pagina,"index.html#build-page");
 });
 test("home mantém velocidade fixa; apenas editor/catálogo/peça aceleram", () => {
   for (const visitada of [true,false]) for (const cache of [true,false]) {
@@ -203,7 +207,10 @@ test("menu dos cards usa dots Lottie e mantém alternativa estática acessível"
   assert.match(html,/src="\.\.\/js\/pages\/builds-conta\.js"/);
   assert.match(js,/class="build-menu-trigger"[^>]*>\$\{iconeAnimado\("dots"\)\}/);
   assert.match(icone,/aria-hidden="true"/);
-  assert.equal([...icone.matchAll(/<circle\b/g)].length,3);
+  assert.match(icone,/icones-estaticos\.svg#dots"/);
+  const sprite = await readFile(new URL("../lottie/icones-estaticos.svg",import.meta.url),"utf8");
+  const dots = sprite.match(/<symbol id="dots"[^>]*>(.*?)<\/symbol>/)?.[1];
+  assert.equal([...dots.matchAll(/<path\b[^>]*fill="currentColor"/g)].length,3);
 });
 test("criar build oferece manual ou formulário, sem dois atalhos divergentes",async () => {
   const html = await readFile(new URL("../pages/builds.html",import.meta.url),"utf8");

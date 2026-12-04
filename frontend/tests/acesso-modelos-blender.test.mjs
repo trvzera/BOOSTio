@@ -72,8 +72,11 @@ test("periféricos próprios viajam separados do hardware e não vazam ao mudar 
   assert.deepEqual(pecasPropriasFormulario({...respostas,pecas:["processador"],pecasDetalhes:{...respostas.pecasDetalhes,processador:"Ryzen 5 5600"}}),{processador:"Ryzen 5 5600",monitor:"Meu monitor",fone:"Meu headset"});
 });
 
-test("hamburger tem criação, minhas builds autenticadas e navegação pública",() => {
-  assert.deepEqual(linksAutenticado.map(l=>l.pagina),["index.html","builds.html","builds.html?criar=1","termos.html","sobre.html"]);
+test("hamburger tem opções de montagem públicas e minhas builds autenticadas",() => {
+  assert.deepEqual(linksAutenticado.map(l=>l.pagina),["index.html","builds.html","index.html#build-page","termos.html","sobre.html"]);
+  const montagem = linksAutenticado.find(l=>l.pagina==="index.html#build-page");
+  assert.equal(montagem.rotulo,"Monte o seu");
+  assert.ok(!montagem.autenticado);
   assert.equal(linksAutenticado.find(l=>l.pagina==="builds.html").autenticado,true);
   assert.ok(linksAutenticado.every(l=>l.icone));
 });
@@ -137,4 +140,18 @@ test("modelos de jogos e renderização incluem GPU e recusam cópia com referê
     const semGpu=modelosProntos(catalogo.filter(p=>p.categoria!=='placa_video'),{referencias:catalogo}).find(b=>b.id===build.id);
     assert.throws(()=>copiarModelo(semGpu),/modelo está em revisão/);
   }
+});
+
+test("mantém os periféricos próprios sem modelo e descarta escolhas desmarcadas", () => {
+  const respostas = {
+    pecas: ["placa-mae", "nenhuma"],
+    perifericos: "alguns-perifericos",
+    perifericosProprios: ["monitor", "headset", "webcam"],
+    pecasDetalhes: {monitor: "  ", headset: "Meu fone", teclado: "Desmarcado"},
+  };
+  assert.deepEqual(pecasPropriasFormulario(respostas), {
+    monitor: "Modelo não informado", fone: "Meu fone", webcam: "Modelo não informado",
+  });
+  respostas.perifericos = "todos-perifericos";
+  assert.deepEqual(pecasPropriasFormulario(respostas), {});
 });

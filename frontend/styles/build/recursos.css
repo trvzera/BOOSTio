@@ -55,7 +55,6 @@ body:has(.build-action-dialog[open]), body:has(.compare-dialog[open]) { overflow
 .builds-page-switch a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 20px; border-radius: var(--radius-control); color: var(--cor-4); font: 500 .85rem/1.4 var(--font-heading); text-align: center; transition: color var(--motion-fast) ease, background var(--motion-fast) ease; }
 .builds-page-switch a:hover { color: var(--cor-6); background: rgba(255,255,255,.035); }
 .builds-page-switch a[aria-current="page"] { color: var(--cor-p1); background: rgba(0,123,255,.09); }
-.build-entry-copy > .btn-secondary { margin-top: 22px; }
 .build-menu-item.benchmark-menu-item { color: var(--cor-p1); }
 .build-menu-item[aria-checked="true"] { color: var(--cor-p1); }
 .build-menu { max-height: min(70svh,560px); overflow-y: auto; overscroll-behavior: contain; }

@@ -19,14 +19,21 @@ const gpu = {id:"placa_video:1",categoria:"placa_video",benchmark_g3d:100,memori
   benchmark_teste:"PassMark G2D / G3D",benchmark_fonte:"https://example.org/gpu.csv",benchmark_versao:null};
 
 test("CPU exige ganho e não aceita regressão em multi-core nem em single-thread",() => {
-  assert.equal(comparar(cpu,{benchmark_multi_core:200}).codigo,"melhoria");
+  const resultado = comparar(cpu,{benchmark_multi_core:200});
+  assert.equal(resultado.codigo,"melhoria");
+  assert.deepEqual(resultado.benchmarks,[
+    {campo:"benchmark_multi_core",antes:100,depois:200},
+    {campo:"benchmark_single_thread",antes:50,depois:50},
+  ]);
   assert.equal(comparar(cpu,{benchmark_single_thread:60}).permitida,true);
   assert.equal(comparar(cpu,{benchmark_multi_core:200,benchmark_single_thread:49}).codigo,"regressao");
   assert.equal(comparar(cpu,{preco:99999}).codigo,"sem-ganho");
 });
 
 test("GPU exige G3D superior sem reduzir VRAM; memória extra sozinha não comprova ganho",() => {
-  assert.equal(comparar(gpu,{benchmark_g3d:150}).codigo,"melhoria");
+  const resultado = comparar(gpu,{benchmark_g3d:150});
+  assert.equal(resultado.codigo,"melhoria");
+  assert.deepEqual(resultado.benchmarks,[{campo:"benchmark_g3d",antes:100,depois:150}]);
   assert.equal(comparar(gpu,{benchmark_g3d:150,memoria_gb:4}).codigo,"regressao");
   assert.equal(comparar(gpu,{memoria_gb:16}).codigo,"sem-ganho");
 });
