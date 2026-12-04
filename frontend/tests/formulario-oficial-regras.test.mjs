@@ -18,7 +18,7 @@ test("oficial oferece os sete usos aprovados, sem fluxo de notebook", () => {
   );
   assert.deepEqual(
     perguntas.map((p) => p.chave),
-    ["objetivo", "orcamento", "pecas", "perifericos", "rede", "aparencia"],
+    ["objetivo", "orcamento", "pecas", "perifericos", "rede", "aparencia", "preferencias"],
   );
   for (const uso of ["jogos", "edicao-video", "modelagem-3d", "programacao"]) {
     assert.deepEqual(Object.values(faixasOrcamentoFormulario(uso)), [3500, 5000, 8000]);

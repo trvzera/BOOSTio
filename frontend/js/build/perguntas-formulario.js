@@ -89,11 +89,19 @@ export const perguntas = [
   },
   {
     chave: "aparencia",
-    etapa: "Preferências",
+    etapa: "Aparência",
     tag: "Etapa 06",
-    titulo: "Como você prefere montar seu PC?",
+    titulo: "Como você prefere o visual do computador?",
+    descricao: "Escolha a cor, o tamanho e o estilo do gabinete. Podemos adaptar o visual ao seu orçamento e ao espaço que as peças precisam.",
+    opcoes: [],
+  },
+  {
+    chave: "preferencias",
+    etapa: "Preferências",
+    tag: "Etapa 07",
+    titulo: "O que você quer priorizar na montagem?",
     descricao:
-      "Escolha entre desempenho e custo-benefício. Você também pode indicar a marca do processador e o visual do PC. Podemos adaptar a aparência para respeitar seu orçamento e o encaixe das peças.",
+      "Escolha entre desempenho e custo-benefício. Se tiver uma marca de processador em mente, indique Intel ou AMD.",
     opcoes: [],
   },
 ];
