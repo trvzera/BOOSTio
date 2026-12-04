@@ -73,6 +73,10 @@ class ControleColeta(db.Model):
             db.session.rollback()
 
     @classmethod
+    def versao_atual(cls):
+        return db.session.get(cls, 1, populate_existing=True).versao
+
+    @classmethod
     def bloquear(cls):
         bloqueio = db.session.execute(
             update(cls).where(cls.id == 1).values(versao=cls.versao + 1)

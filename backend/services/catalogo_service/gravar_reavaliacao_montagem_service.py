@@ -14,7 +14,7 @@ class GravarReavaliacaoMontagemService:
         try:
             db.session.rollback()
             if not ControleColeta.bloquear():raise ValueError('Prepare o catálogo antes de reavaliar')
-            pecas=self.modelos[categoria].query.filter(self.modelos[categoria].id>depois_id).order_by(self.modelos[categoria].id).limit(limite).with_for_update().all()
+            pecas=self.modelos[categoria].lote_para_alterar(depois_id,limite)
             r=dict(lidas=len(pecas),ultimo_id=pecas[-1].id if pecas else depois_id,analisadas=0,minimos_atendidos=0,pendentes=0,indicadores_alterados=0,pendencias={})
             contagem=Counter()
             for p in pecas:

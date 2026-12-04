@@ -1,6 +1,5 @@
-from sqlalchemy import inspect
 
-from models import db, IdentidadeFabricante
+from models import IdentidadeFabricante
 from services.catalogo_service.normalizar_produto import gtin, codigo
 from utils.identidade_peca import assinatura_peca, assinatura_tecnica
 
@@ -10,7 +9,7 @@ class IdentidadesParaMatchingService:
         if not pecas:return {}
         tabela=pecas[0].__tablename__;locais={p.id:p for p in pecas}
         registros=[]
-        if inspect(db.session.connection()).has_table(IdentidadeFabricante.__tablename__):
+        if IdentidadeFabricante.tabela_existe():
             registros=IdentidadeFabricante.listar_das_pecas(tabela,locais)
         resultado={r.peca_id:{'mpn':r.mpn,'gtin':r.gtin} for r in registros
             if r.assinatura_peca==assinatura_peca(locais[r.peca_id]) and IdentidadeFabricante.conferem(locais[r.peca_id],r.especificacoes)}

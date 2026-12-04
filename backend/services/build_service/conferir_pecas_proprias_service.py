@@ -35,7 +35,7 @@ class ConferirPecasPropriasService:
         if not termos:
             return []
         achadas = []
-        for peca in MODELOS[tipo].query.all():
+        for peca in MODELOS[tipo].mostrar_pecas():
             completo = " ".join(f"{peca.fabricante} {peca.modelo}".split())
             if all(t in completo.casefold() for t in termos):
                 achadas.append(completo[:70])

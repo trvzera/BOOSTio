@@ -7,9 +7,7 @@ LOJA = 'kabum'
 
 
 def buscar_ativa(peca, *, bloquear=False):
-    consulta = Oferta.query.filter_by(tabela_peca=peca.__tablename__, peca_id=peca.id, loja=LOJA, ativa=True)
-    consulta = consulta.order_by(Oferta.id.desc())
-    return (consulta.populate_existing().with_for_update() if bloquear else consulta).first()
+    return Oferta.buscar_ativa_da_peca(peca, LOJA, bloquear=bloquear)
 
 
 def definir_link(peca, url):
@@ -24,7 +22,7 @@ def definir_link(peca, url):
     produto = produto_kabum(url)
     if produto is None:
         raise ValueError('Informe um link HTTPS de produto da KaBuM')
-    existente = Oferta.query.filter_by(loja=LOJA, produto_id_loja=produto).with_for_update().first()
+    existente = Oferta.buscar_por_anuncio(LOJA, produto, bloquear=True)
     if existente is not None:
         if (existente.tabela_peca, existente.peca_id) != (peca.__tablename__, peca.id):
             raise ValueError('Anúncio KaBuM já pertence a outra peça')

@@ -19,6 +19,10 @@ class Codigo(ModeloBase):
 
 
   @staticmethod
+  def buscar_por_id(codigo_id):
+    return db.session.get(Codigo, codigo_id)
+
+  @staticmethod
   def invalidar_anteriores(usuario_id):
     Codigo.query.filter_by(usuario_id=usuario_id, usado=False).update(
       {Codigo.usado: True}, synchronize_session=False,

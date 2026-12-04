@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 from models import db
-from repositories.identificadores_peca_repository import _vinculos, reassinar_vinculos
+from repositories.identificadores_peca_repository import listar_vinculos
+from services.catalogo_service.reassinar_vinculos_service import reassinar_vinculos
 from utils.identidade_peca import assinatura_peca, assinatura_tecnica
 from utils.codigos_peca import codigo_interno
 
@@ -19,7 +20,7 @@ def preencher_especificacoes(peca, proposta, assinatura, *, simular=True):
             origem = proposta.get('origem') or {}
             if not Oferta.corresponde_origem(peca, origem.get('loja'), origem.get('id_externo'), bloquear=True):
                 raise ValueError('Oferta original mudou; repita a validação')
-        vinculos, anterior = _vinculos(peca), peca.part_number
+        vinculos, anterior = listar_vinculos(peca), peca.part_number
         fontes = dict(peca.fontes_especificacoes or {})
         agora = datetime.now(timezone.utc).isoformat()
         dados = proposta['dados']

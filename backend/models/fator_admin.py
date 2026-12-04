@@ -16,6 +16,28 @@ class FatorAdmin(db.Model):
         return hashlib.sha256(token.encode("ascii")).hexdigest()
 
     @classmethod
+    def buscar_por_usuario(cls, usuario_id):
+        return db.session.get(cls, usuario_id)
+
+    @classmethod
+    def cadastrar(cls, usuario_id, segredo_cifrado, intervalo):
+        db.session.merge(cls(usuario_id=usuario_id, segredo_cifrado=segredo_cifrado,
+                             ultimo_intervalo=intervalo, sessao_hash=None))
+
+    @classmethod
+    def registrar_uso(cls, usuario_id, intervalo, segredo_cifrado, token):
+        return cls.query.filter(
+            cls.usuario_id == usuario_id,
+            cls.ultimo_intervalo < intervalo,
+            cls.segredo_cifrado == segredo_cifrado,
+        ).update({cls.ultimo_intervalo: intervalo, cls.sessao_hash: cls.hash_sessao(token)}, synchronize_session=False)
+
+    @classmethod
+    def encerrar_sessao(cls, usuario_id, token):
+        cls.query.filter_by(usuario_id=usuario_id, sessao_hash=cls.hash_sessao(token)).update(
+            {cls.sessao_hash: None}, synchronize_session=False)
+
+    @classmethod
     def sessao_valida(cls, usuario_id, token):
         if not isinstance(token, str) or len(token) != 64 or not token.isascii():
             return False

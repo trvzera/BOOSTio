@@ -31,6 +31,10 @@ class IdentidadeFabricante(ModeloBase):
         return cls.query.filter_by(tabela_peca=peca.__tablename__, peca_id=peca.id).with_for_update().first()
 
     @classmethod
+    def tabela_existe(cls):
+        return inspect(db.session.connection()).has_table(cls.__tablename__)
+
+    @classmethod
     def listar_das_pecas(cls, tabela, ids):
         return cls.query.filter(cls.tabela_peca == tabela, cls.peca_id.in_(ids)).all()
 

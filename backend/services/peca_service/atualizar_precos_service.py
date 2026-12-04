@@ -6,7 +6,7 @@ import requests
 from sqlalchemy import inspect
 
 from models import db, ConsultaPreco, ControleColeta, HistoricoOferta, Oferta
-from repositories.ofertas_kabum_repository import aplicar_cotacao, buscar_ativa, validar_cotacao
+from services.preco_service.ofertas_kabum_service import aplicar_cotacao, buscar_ativa, validar_cotacao
 from models.modelos_pecas import MODELOS_PECAS
 from services.preco_service.buscar_preco_kabum_service import BuscarPrecoKabumService
 from services.preco_service.reservar_consulta_service import ReservarConsultaService

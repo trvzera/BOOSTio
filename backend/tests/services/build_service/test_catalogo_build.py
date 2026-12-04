@@ -62,7 +62,7 @@ def banco():
 
 
 def _peca_com_oferta(db, **oferta):
-    from repositories.ofertas_kabum_repository import gravar_cotacao_inicial
+    from services.preco_service.ofertas_kabum_service import gravar_cotacao_inicial
     peca = PlacaVideo(modelo="GPU", fabricante="Marca", memoria_gb=8)
     db.session.add(peca)
     db.session.flush()
@@ -73,7 +73,7 @@ def _peca_com_oferta(db, **oferta):
 
 
 def test_nao_inventa_atualizacao_e_estoque_nao_renova_data_do_preco(banco):
-    from repositories.ofertas_kabum_repository import aplicar_cotacao, buscar_ativa
+    from services.preco_service.ofertas_kabum_service import aplicar_cotacao, buscar_ativa
     anterior = datetime(2026, 10, 19, 10)
     peca = _peca_com_oferta(banco, preco=100, atualizado_em=anterior)
     oferta = buscar_ativa(peca)
@@ -98,7 +98,7 @@ def test_peca_sem_oferta_nao_tem_preco_nem_data(banco):
 
 def test_catalogo_entrega_preco_coletado_para_a_oferta_kabum_sem_inventar_outras_lojas(banco):
     from models import Oferta
-    from repositories.ofertas_kabum_repository import aplicar_cotacao, buscar_ativa
+    from services.preco_service.ofertas_kabum_service import aplicar_cotacao, buscar_ativa
     data = datetime(2026, 10, 23, 12)
     peca = _peca_com_oferta(banco, preco=1234.56, atualizado_em=data)
     catalogo = Oferta.anexar_a_catalogo([peca.to_catalogo()])[0]

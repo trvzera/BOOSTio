@@ -1,4 +1,4 @@
-from repositories.identificadores_peca_repository import separar_identificadores
+from services.catalogo_service.separar_identificadores_service import separar_identificadores
 import pytest
 from flask import Flask
 from sqlalchemy import update
