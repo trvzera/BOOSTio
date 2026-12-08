@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 from models import db
-from repositories.ofertas_kabum_repository import definir_link
+from services.preco_service.ofertas_kabum_service import definir_link
 from models.modelos_pecas import MODELOS_PECAS
 
 

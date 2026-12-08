@@ -82,6 +82,9 @@ class Usuario(ModeloBase,UserMixin):
     db.session.commit()
 
 
+  def encerrar_sessoes(self):
+    self.versao_sessao = Usuario.versao_sessao + 1
+
   def desativar(self):
     self.email = f"usuario_deletado_{self.id}@removido.local"
     self.senha = ""

@@ -37,8 +37,7 @@ class BlenderService:
         nome, tipo = dados.get("dispositivo"), dados.get("tipo")
         if not isinstance(nome, str) or not re.fullmatch(r"[A-Za-z0-9() +._/\-]{2,160}", nome) or tipo not in ("cpu", "gpu"):
             raise ValueError("Selecione um modelo identificado de CPU ou GPU para consultar o Blender.")
-        nome = re.sub(r"^\d{2}(?:st|nd|rd|th) Gen\s+", "", nome, flags=re.I)
-        nome = re.sub(r"\((?:R|TM)\)", "", nome, flags=re.I)
+        nome = self._nome_base(nome)
         chave = (nome, tipo)
         with self.chaves[hash(chave) % len(self.chaves)]:
             with self.lock:
@@ -68,6 +67,13 @@ class BlenderService:
                        type(causa).__name__ if causa else "resposta")
         return erro
 
+    @staticmethod
+    def _nome_base(nome):
+        nome = re.sub(r"^\d{2}(?:st|nd|rd|th) Gen\s+", "", nome, flags=re.I)
+        nome = re.sub(r"\((?:R|TM)\)", "", nome, flags=re.I).strip()
+        # A fonte publica o mesmo processador com ou sem estes complementos no final.
+        return re.sub(r"\s+(?:\d+-Core Processor|(?:CPU\s*)?@\s*[\d.]+\s*GHz|(?:with|w/)\s.*Graphics)$", "", nome, flags=re.I)
+
     def _normalizar(self, bruto, nome, tipo):
         if not isinstance(bruto, dict) or not isinstance(bruto.get("columns"), list) or not isinstance(bruto.get("rows"), list) or len(bruto["rows"]) > 1000:
             raise ErroBenchmark("O Blender retornou um formato de dados inesperado.", "resposta")
@@ -82,8 +88,7 @@ class BlenderService:
             registro = dict(zip(colunas, linha))
             dispositivo, metodo = registro["Device Name"], registro["Compute Type"]
             versao, score, quantidade = registro["Blender Version"], registro["Median Score"], registro["Number of Benchmarks"]
-            identidade = re.sub(r"^\d{2}(?:st|nd|rd|th) Gen\s+", "", dispositivo, flags=re.I) if isinstance(dispositivo,str) else ""
-            identidade = re.sub(r"\((?:R|TM)\)", "", identidade, flags=re.I)
+            identidade = self._nome_base(dispositivo) if isinstance(dispositivo, str) else ""
             if identidade.casefold() != nome.casefold() or not isinstance(metodo, str) or metodo not in metodos:
                 continue
             if not isinstance(versao, str) or not re.fullmatch(r"\d{1,2}\.\d{1,2}\.\d{1,2}", versao):

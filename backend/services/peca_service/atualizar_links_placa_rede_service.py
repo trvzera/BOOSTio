@@ -1,5 +1,5 @@
 from models import db, PlacaRede
-from repositories.ofertas_kabum_repository import definir_link
+from services.preco_service.ofertas_kabum_service import definir_link
 
 
 class AtualizarLinksPlacaRedeService:

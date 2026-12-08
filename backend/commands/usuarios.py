@@ -6,7 +6,7 @@ import click
 from sqlalchemy.exc import SQLAlchemyError
 
 from models import db, Usuario, FatorAdmin
-from services.usuario_service.fator_admin_service import cifra, intervalo_valido
+from services.usuario_service.fator_admin_service import cifra, intervalo_valido, cadastrar_autenticador
 from services.usuario_service.alterar_administrador_service import AlterarAdministradorService
 
 
@@ -40,10 +40,7 @@ def registrar_comandos_usuarios(app):
         intervalo = intervalo_valido(segredo, codigo)
         if intervalo is None:
             raise click.ClickException("Código inválido. Cadastro cancelado.")
-        db.session.merge(FatorAdmin(usuario_id=usuario.id, segredo_cifrado=criptografia.encrypt(segredo),
-                                   ultimo_intervalo=intervalo, sessao_hash=None))
-        usuario.versao_sessao = Usuario.versao_sessao + 1
-        db.session.commit()
+        cadastrar_autenticador(usuario, criptografia.encrypt(segredo), intervalo)
         click.echo("Autenticador cadastrado. Use o próximo código para entrar.")
 
     def _alterar(email, administrador):

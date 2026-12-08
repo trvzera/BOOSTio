@@ -1,6 +1,6 @@
 # Arquitetura do backend: regra do professor e desvios do projeto
 
-Atualizado em 09/11/2026. Referência: https://github.com/gleisonbt/projeto-flask-sqlalchemy
+Atualizado em 01/12/2026. Referência: https://github.com/gleisonbt/projeto-flask-sqlalchemy
 
 ## A regra (copiada do repositório do professor)
 
@@ -30,14 +30,16 @@ A primeira versão desta auditoria dizia que Model não pode consultar nem grava
 
 ## O que foge da regra (a corrigir)
 
-1. **Service consultando o banco direto** (quase resolvido em 09/11/2026): as consultas (`.query`) dos services passaram para métodos das Models (`Peca.buscar_por_codigo`, `Oferta.buscar_por_anuncio`, `Usuario.gravar_google_sub`, `ProdutoPendente.listar_ids_e_candidatos`…). Commit, rollback, add e flush continuam nos services (uma transação por caso de uso). Resta um `UPDATE` por tabela refletida em `importar_benchmarks_service`.
+1. ~~Service consultando o banco direto~~ (resolvido em 09/11 e 01/12/2026): as consultas (`.query`, `db.session.get`, `UPDATE`) dos services passaram para métodos das Models (`Peca.buscar_por_codigo`, `Peca.atualizar_campos`, `Oferta.buscar_ativa_da_peca`, `FatorAdmin.registrar_uso`, `ControleColeta.versao_atual`…). Commit, rollback, add e flush continuam nos services (uma transação por caso de uso).
 2. ~~Model importando service ou repository~~ (resolvido em 09/11/2026): `Peca.cadastrar_ausentes`, `PlacaRede.atualizar_links_antigos`, `IdentidadeFabricante.registrar/para_matching` e `RevisaoIdentidadePeca.aplicar` viraram services; `MODELOS_PECAS` foi para `models/` e `validar_url_shopee` para `utils/`. Nenhum model importa `services` ou `repositories`.
 3. ~~Repository importando service e com regra de negócio~~ (resolvido em 09/11/2026): os 8 arquivos que decidiam o que gravar (`importacao_buildcores`, `importacao_catalogo`, `catalogo_tecnico`, `dataset_pecas`, `enriquecimento_buildcores`, `especificacoes_peca`, `reavaliacao_montagem`, `ofertas`) passaram para `services/` com nome `gravar_*_service`. Em `repositories/` ficaram só os de acesso (fila, tokens, ofertas da KaBuM, identificadores, controle do catálogo, saúde, migração de links), e nenhum importa `services`.
+3b. ~~Repository gravando e com regra~~ (resolvido em 01/12/2026): `separar_identificadores` e a regra de `reassinar_vinculos` foram para `services/catalogo_service/`, e as ofertas da KaBuM para `services/preco_service/ofertas_kabum_service.py`. Em `identificadores_peca_repository` ficaram só a leitura dos vínculos e o `UPDATE` da tabela refletida.
 4. ~~Controller com lógica de protocolo~~ (resolvido em 09/11/2026): a leitura do `state` do OAuth foi para `estado_oauth_service` e a validação do `Retry-After` da IA para `espera_ia_service`. Os controllers só traduzem as exceções em resposta HTTP.
 5. ~~Código morto: `controllers/peca_controller.py`~~ (removido em 09/11/2026, com o `MostrarPecasService` e seus testes).
 6. ~~Arquivos que não são Model dentro de `models/`~~ (resolvido em 09/11/2026): `medidas_fisicas`, `imagens_referencia` e `campos_tecnicos` foram para `utils/`. `preco_oferta` fica em `models/` porque só declara colunas calculadas das próprias models.
 7. **Dados em `services/`**: `dados_seed.py` (1.247 linhas) e os arquivos `pecas_*` que ele junta. Mantidos onde estão por enquanto: mover só um deles separaria a seed de seus dados e não muda a arquitetura.
-8. **Front-end**: não auditado; conferir se `forms.js`, `melhorias.js`, `configuracao-build.js` e `configuracoes.js` misturam regra com tela.
+8. ~~Controller e comando gravando no banco~~ (resolvido em 01/12/2026): o logout chama `fator_admin_service.encerrar_sessao`, e o comando `admin-2fa-configurar` chama `cadastrar_autenticador`. **Exceção mantida de propósito:** `discord_controller.py` ainda consulta `Usuario.query` direto.
+9. **Front-end**: não auditado; conferir se `forms.js`, `melhorias.js`, `configuracao-build.js` e `configuracoes.js` misturam regra com tela.
 
 ## Ordem sugerida
 

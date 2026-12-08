@@ -94,3 +94,20 @@ test("Blender usa o chip verificado quando o nome comercial não o informa",()=>
   assert.equal(hardwareBlender(null,{modelo:"Laptop",modelo_referencia:"GeForce RTX 4060 Ti",memoria_gb:8}).gpu,null);
   assert.equal(hardwareBlender(null,{modelo:"Dual",modelo_referencia:"RTX 3060",memoria_gb:8}).gpu,null);
 });
+
+for (const [pedido,fonte] of [
+  ["AMD Ryzen 5 5500 6-Core Processor","AMD Ryzen 5 5500"],
+  ["AMD Ryzen 7 5700G 8-Core Processor","AMD Ryzen 7 5700G with Radeon Graphics         "],
+  ["AMD Ryzen 7 8700G 8-Core Processor","AMD Ryzen 7 8700G w/ Radeon 780M Graphics"],
+  ["Intel Core i5-10400F","Intel Core i5-10400F CPU @ 2.90GHz"],
+]) test("cliente aceita o nome publicado pela fonte: "+fonte.trim(),async()=>{
+  const cliente=criarClienteBenchmark({requisitar:async()=>({resultado:{dispositivo:fonte,tipo:"cpu",score:100,metodo:"CPU",
+    versao:"4.5.0",quantidade:5,consultadoEm:1,url:"https://opendata.blender.org/benchmarks/query/?device_name=x"}})});
+  assert.equal((await cliente.consultarBlender({dispositivo:pedido,tipo:"cpu"})).dispositivo,fonte);
+});
+
+test("cliente recusa modelo parecido",async()=>{
+  const cliente=criarClienteBenchmark({requisitar:async()=>({resultado:{dispositivo:"AMD Ryzen 5 5600G with Radeon Graphics",tipo:"cpu",
+    score:100,metodo:"CPU",versao:"4.5.0",quantidade:5,consultadoEm:1,url:"https://opendata.blender.org/benchmarks/query/?device_name=x"}})});
+  await assert.rejects(cliente.consultarBlender({dispositivo:"AMD Ryzen 5 5600 6-Core Processor",tipo:"cpu"}),/inválida/);
+});

@@ -66,8 +66,7 @@ class AtualizarImagemPecaService:
 
     @staticmethod
     def _da_shopee(peca):
-        anuncio = Oferta.query.filter_by(tabela_peca=peca.__tablename__, peca_id=peca.id,
-                                         loja="shopee", ativa=True).order_by(Oferta.preco.asc()).first()
+        anuncio = Oferta.buscar_mais_barata_ativa(peca, "shopee")
         if anuncio is None:
             return None
         return BuscarImagemShopeeService().executar(anuncio.vendedor_id, anuncio.produto_id_loja.split(":")[-1])

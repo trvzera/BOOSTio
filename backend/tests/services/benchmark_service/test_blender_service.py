@@ -118,6 +118,29 @@ def test_intel_aceita_prefixo_de_geracao_sem_trocar_sufixo_f():
         service.executar({"dispositivo":"Intel Core i3-12100","tipo":"cpu"},1)
 
 
+@pytest.mark.parametrize("pedido,fonte,base", [
+    ("AMD Ryzen 5 5500 6-Core Processor", "AMD Ryzen 5 5500", "AMD Ryzen 5 5500"),
+    ("AMD Ryzen 7 5700G 8-Core Processor", "AMD Ryzen 7 5700G with Radeon Graphics         ", "AMD Ryzen 7 5700G"),
+    ("AMD Ryzen 7 8700G 8-Core Processor", "AMD Ryzen 7 8700G w/ Radeon 780M Graphics", "AMD Ryzen 7 8700G"),
+    ("Intel Core i5-10400F", "Intel Core i5-10400F CPU @ 2.90GHz", "Intel Core i5-10400F"),
+    ("Intel Core i5-11400F", "Intel Core i5-11400F @ 2.60GHz", "Intel Core i5-11400F"),
+])
+def test_aceita_complementos_do_nome_usados_pela_fonte(pedido, fonte, base):
+    service = BlenderService(buscar=Mock(return_value=resposta([[fonte, "CPU", "4.5.0", 120.5, 8]])))
+    resultado = service.executar({"dispositivo": pedido, "tipo": "cpu"}, 1)
+    assert resultado["dispositivo"] == fonte and resultado["score"] == 120.5
+    assert ("device_name", base) in service.buscar.call_args.kwargs["params"]
+
+
+@pytest.mark.parametrize("outro", ["AMD Ryzen 5 5600X 6-Core Processor", "AMD Ryzen 5 5600G with Radeon Graphics",
+                                   "AMD Ryzen 5 PRO 5600 6-Core Processor"])
+def test_complementos_nao_misturam_modelos_parecidos(outro):
+    service = BlenderService(buscar=Mock(return_value=resposta([[outro, "CPU", "4.5.0", 120.5, 8]])))
+    with pytest.raises(ErroBenchmark) as erro:
+        service.executar(CONSULTA, 1)
+    assert erro.value.codigo == "sem-dados"
+
+
 @pytest.mark.parametrize("http,codigo", [(403, "acesso-provedor"), (401, "acesso-provedor"), (302, "redirecionamento"), (503, "provedor")])
 def test_diagnostico_distingue_http_da_fonte_sem_expor_conteudo(http, codigo, caplog):
     buscar = Mock(return_value=Mock(status_code=http, headers={"Content-Type": "text/html", "Set-Cookie": "segredo"}, text="conteudo-privado"))

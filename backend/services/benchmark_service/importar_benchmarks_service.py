@@ -7,7 +7,6 @@ from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-from sqlalchemy import update
 from sqlalchemy.exc import SQLAlchemyError
 from models import db, Processador, PlacaVideo
 
@@ -144,10 +143,8 @@ class ImportarBenchmarksService:
             batch = planos[inicio:inicio + lote]
             try:
                 for classe, ident, dados in batch:
-                    tabela = classe.__table__
-                    db.session.execute(update(tabela).where(tabela.c.id == ident).values(
-                        **dados, benchmark_atualizado_em=datetime.now(timezone.utc).replace(tzinfo=None),
-                        atualizado_em=tabela.c.atualizado_em))
+                    classe.atualizar_campos(ident, {
+                        **dados, "benchmark_atualizado_em": datetime.now(timezone.utc).replace(tzinfo=None)})
                 db.session.commit()
                 db.session.expire_all()
                 resumo["atualizadas"] += len(batch)

@@ -63,6 +63,17 @@ class Oferta(ModeloBase):
         return (consulta.with_for_update() if bloquear else consulta).all()
 
     @classmethod
+    def buscar_ativa_da_peca(cls, peca, loja, *, bloquear=False):
+        consulta = cls.query.filter_by(tabela_peca=peca.__tablename__, peca_id=peca.id, loja=loja, ativa=True)
+        consulta = consulta.order_by(cls.id.desc())
+        return (consulta.populate_existing().with_for_update() if bloquear else consulta).first()
+
+    @classmethod
+    def buscar_mais_barata_ativa(cls, peca, loja):
+        return cls.query.filter_by(tabela_peca=peca.__tablename__, peca_id=peca.id,
+                                   loja=loja, ativa=True).order_by(cls.preco.asc()).first()
+
+    @classmethod
     def listar_para_atualizar(cls, loja, consultadas_antes_de, limite=None):
         consulta = cls.query.filter(cls.loja == loja, cls.ativa.is_(True),
             db.or_(cls.consultado_em.is_(None), cls.consultado_em < consultadas_antes_de))

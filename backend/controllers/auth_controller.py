@@ -97,10 +97,8 @@ def sair_usuario():
     session.pop("vinculo_discord_pendente", None)
     token = session.pop("admin_2fa", None)
     if token and current_user.administrador:
-        from models import db, FatorAdmin
-        FatorAdmin.query.filter_by(usuario_id=current_user.id, sessao_hash=FatorAdmin.hash_sessao(token)).update(
-            {FatorAdmin.sessao_hash: None}, synchronize_session=False)
-        db.session.commit()
+        from services.usuario_service.fator_admin_service import encerrar_sessao
+        encerrar_sessao(current_user.id, token)
     logout_user()
     return jsonify({
         "mensagem":"Usuario deslogado com sucesso"

@@ -1,5 +1,6 @@
 from models import db, IdentidadeFabricante
-from repositories.identificadores_peca_repository import _vinculos, reassinar_vinculos
+from repositories.identificadores_peca_repository import listar_vinculos
+from services.catalogo_service.reassinar_vinculos_service import reassinar_vinculos
 from services.catalogo_service.normalizar_produto import codigo
 from utils.codigos_peca import codigo_interno
 from utils.identidade_peca import assinatura_peca
@@ -16,7 +17,7 @@ class RegistrarIdentidadeFabricanteService:
             if peca.part_number and not codigo_interno(peca.part_number) and codigo(peca.part_number) != codigo(mpn):
                 raise ValueError('Part number existente diverge da fonte revisada')
             antiga, numero = assinatura_peca(peca), peca.part_number
-            vinculos = [v for v in _vinculos(peca) if v[0].name == 'vinculo_mercado_livre']
+            vinculos = [v for v in listar_vinculos(peca) if v[0].name == 'vinculo_mercado_livre']
             if codigo_interno(numero):
                 peca.referencia_interna = peca.referencia_interna or numero
             peca.part_number = mpn.strip()

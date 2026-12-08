@@ -25,7 +25,7 @@ class GravarEnriquecimentoBuildcoresService:
             db.session.rollback()
             if not ControleColeta.bloquear():raise ValueError('Prepare o controle do catálogo')
             for proposta in propostas:
-                p=self.modelos[proposta['categoria']].query.filter_by(id=proposta['id']).populate_existing().with_for_update().one()
+                p=self.modelos[proposta['categoria']].buscar_para_alterar(proposta['id'])
                 dados={c.name:getattr(p,c.name) for c in p.__table__.columns if c.name not in ('fontes_especificacoes','criado_em','atualizado_em')}
                 atual=assinatura_documento(dict(dados=dados,fontes=p.fontes_especificacoes or {}))
                 if atual!=proposta['assinatura']:
