@@ -11,6 +11,9 @@ test("catálogo distingue DDR incompatível de slots ocupados e respeita busca",
   const cheia={componentes:{...base.componentes,memoria_ram:[{id:"ram",quantidade:2}]}};
   assert.equal(filtrarPecasCatalogo(cheia,[ram],cat).excluidas[0].grupo,"slots");
   assert.deepEqual(filtrarPecasCatalogo(base,[ram],cat,{busca:"não existe"}),{incluidas:[],excluidas:[],consideradas:0});
+  const elite={...ram,fabricante:"Marca",modelo:"Élite",part_number:"KIT-3200"};
+  assert.deepEqual(filtrarPecasCatalogo(base,[elite],cat,{busca:"3200 ELITE",marca:"Marca"}).incluidas,[elite]);
+  assert.equal(filtrarPecasCatalogo(base,[elite],cat,{busca:"KIT-3200",marca:"Outra"}).consideradas,0);
 });
 test("tamanho excedido, estoque e dados faltantes têm causas distintas",()=>{
   const gabinete={id:"case",categoria:"gabinete",tamanho_max_gpu_mm:200};

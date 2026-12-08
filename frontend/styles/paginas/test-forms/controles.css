@@ -135,11 +135,8 @@
   flex: 0 0 18px;
   width: 18px;
   height: 18px;
-  transform: rotate(90deg);
 }
-.test-form-scroll-hint .ui-lottie[data-lottie="arrow"][data-ready] {
-  transform: rotate(135deg);
-}
+.test-form-scroll-hint .ui-lottie[data-lottie="arrow"] { transform: rotate(135deg); }
 .test-form-result {
   padding: 24px;
   border-top: 1px solid var(--glass-border);

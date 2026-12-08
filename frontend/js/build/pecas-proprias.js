@@ -12,8 +12,15 @@ export function reconhecerPecaPropria(catalogo,tipo,nome) {
 }
 
 export function pecasPropriasFormulario(respostas) {
-  const escolhidas = [...(respostas.pecas || []),...(respostas.perifericos === "alguns-perifericos" ? respostas.perifericosProprios || [] : [])];
-  return Object.fromEntries(escolhidas.filter(peca => peca !== "nenhuma")
-    .map(peca => [tipos[peca] || peca,respostas.pecasDetalhes?.[peca]?.trim()])
-    .filter(([,modelo]) => modelo));
+  const modelos = {};
+  for (const tipo of respostas.pecas || []) {
+    const modelo = respostas.pecasDetalhes?.[tipo]?.trim();
+    if (tipo !== "nenhuma" && modelo) modelos[categoriaPecaPropria(tipo)] = modelo;
+  }
+  if (respostas.perifericos === "alguns-perifericos") {
+    for (const tipo of respostas.perifericosProprios || []) {
+      modelos[categoriaPecaPropria(tipo)] = respostas.pecasDetalhes?.[tipo]?.trim() || "Modelo não informado";
+    }
+  }
+  return modelos;
 }

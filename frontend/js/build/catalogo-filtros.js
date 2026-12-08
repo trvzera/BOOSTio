@@ -1,11 +1,11 @@
 import { selecionarPecaCompativel } from "./compatibilidade.js";
 import { nomePeca, htmlSeguro as h } from "./catalogo.js";
 
-const normal = valor => String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+export const normalizarBuscaCatalogo = valor => String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const rotulos = {estoque:"Indisponíveis",trancada:"Build trancada",selecionada:"Peça já selecionada",ddr:"Padrão DDR ou frequência incompatível",
   slots:"Slots ou capacidade de RAM",dados:"Dados insuficientes",encaixe:"Espaço ou formato incompatível",conexoes:"Conexões de armazenamento",alimentacao:"Conectores de alimentação",conflito:"Outros conflitos"};
 function grupo(motivo) {
-  const texto=normal(motivo);
+  const texto=normalizarBuscaCatalogo(motivo);
   if (/indisponivel/.test(texto)) return "estoque";
   if (/destranque|trancada/.test(texto)) return "trancada";
   if (/remova.*atual/.test(texto)) return "selecionada";
@@ -19,7 +19,12 @@ function grupo(motivo) {
 }
 
 export function filtrarPecasCatalogo(build,produtos,catalogo,{busca="",marca=""}={}) {
-  const consideradas=produtos.filter(p=>normal(nomePeca(p)).includes(normal(busca))&&(!marca||p.fabricante===marca));
+  const termos=normalizarBuscaCatalogo(busca).trim().split(/\s+/).filter(Boolean);
+  const consideradas=produtos.filter(peca=>{
+    if (marca && peca.fabricante !== marca) return false;
+    const texto=normalizarBuscaCatalogo([nomePeca(peca),peca.part_number].filter(Boolean).join(" "));
+    return termos.every(termo=>texto.includes(termo));
+  });
   const incluidas=[],excluidas=[];
   for (const peca of consideradas) {
     try { selecionarPecaCompativel(build,peca,catalogo); incluidas.push(peca); }
