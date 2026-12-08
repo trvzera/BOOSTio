@@ -27,6 +27,7 @@ from .ajustar_perifericos_ao_plano_service import AjustarPerifericosAoPlanoServi
 from .completar_ventilacao_service import CompletarVentilacaoService
 from .custos_build_service import resumo_custos
 from .erros_build import ErroGeracaoBuild
+from .completar_video_service import CompletarVideoService
 from .melhorar_investimento_build_service import MelhorarInvestimentoBuildService
 from .planejar_rede_service import PlanejarRedeService
 from .prompt_build_service import criar_prompt_correcao, codigo_falha
@@ -69,6 +70,9 @@ def gerar_candidata(usuario_id, pedido, preparado, modelo, tentativas_correcao=1
       if tentativa == ultima:
         if primeira_valida is not None:
           return primeira_valida
+        completa = completar_video(build, pedido, preparado["catalogo_reparo"], erro)
+        if completa is not None:
+          return completa
         raise ErroGeracaoBuild(erro, pedido["orcamento"], pedido["percentual"], resumo_custos(build, catalogo)) from erro
       instrucao = criar_prompt_correcao(preparado["prompt"], erro, resposta, build, catalogo, pedido["orcamento"],
                                         pedido["percentual"], pedido["armazenamento_minimo_gb"])
@@ -130,6 +134,20 @@ def validar_ou_reparar(build, pedido, catalogo, catalogo_reparo):
   logger.info("Geração: etapa=ajuste_orcamento economia=%.2f trocas=%d",
               reparo["diagnostico"]["economia"], len(reparo["diagnostico"]["trocas"]))
   return validada, catalogo_reparo
+
+
+def completar_video(build, pedido, catalogo_reparo, erro):
+  """Último recurso quando a IA, mesmo corrigida, deixa a build sem vídeo."""
+  if "placa_video" not in str(erro):
+    return None
+  completa = CompletarVideoService().executar(
+    build, catalogo_reparo, pedido["proprias"], validador_no_reparo(pedido, catalogo_reparo))
+  if completa is None:
+    return None
+  logger.info("Geração: etapa=video_completado")
+  if pedido["revisa_investimento"]:
+    completa, _ = melhorar_investimento(completa, pedido, catalogo_reparo, catalogo_reparo)
+  return completa
 
 
 def melhorar_investimento(validada, pedido, catalogo, catalogo_reparo):
